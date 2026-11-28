@@ -1,0 +1,28 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LuminaEther — หลังบ้าน</title><link rel="stylesheet" href="common.css"></head><body>
+<canvas id="bg"></canvas><nav><b>ADMIN</b><a class="btn" href="index.html">← หน้าเว็บ</a></nav><main id="m">กำลังโหลด…</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script><script src="bg.js"></script>
+<script>
+const sb=supabase.createClient(LE.URL,LE.KEY),$=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));let me;
+const K={team:'ทีมงาน',exec:'คณะบริหาร',dept:'แผนกและฝ่าย',days:'วันสำคัญ',shop:'สินค้า',nf:'NATIONSFORUM',sam_info:'Samphatsara ข้อมูล',promptpay_qr:'QR พร้อมเพย์ (ใส่ลิงก์รูปใน "ข้อความ")'};
+const rnd=n=>String(Math.floor(Math.random()*10**n)).padStart(n,'0');
+async function init(){const{data:{session}}=await sb.auth.getSession();if(!session)return $('#m').innerHTML='ต้องเข้าสู่ระบบที่หน้าเว็บก่อน';
+ me=(await sb.from('profiles').select('*').eq('id',session.user.id).single()).data;if(!['ceo','staff'].includes(me?.role))return $('#m').innerHTML='ไม่มีสิทธิ์เข้าหลังบ้าน';render()}
+async function render(){const[ann,con,mem,app]=await Promise.all([sb.from('announcements').select('*').order('id',{ascending:false}),sb.from('site_content').select('*'),sb.from('profiles').select('*'),sb.from('sam_apps').select('*,profiles(username)').order('id',{ascending:false})]);
+ const C=Object.fromEntries(con.data.map(r=>[r.key,r.value]));
+ $('#m').innerHTML=`<h1>ระบบหลังบ้าน (${me.role})</h1>
+<div class="card"><h2>ประกาศ</h2><select id="as"><option value="home">หน้าหลัก</option><option value="samphatsara">Samphatsara</option></select><input id="at" placeholder="หัวข้อ"><textarea id="ab" placeholder="เนื้อหา"></textarea><button onclick="addAnn()">โพสต์ทันที</button>
+${ann.data.map(a=>`<p>[${a.scope}] ${E(a.title)} <button onclick="del('announcements',${a.id})">ลบ</button></p>`).join('')}</div>
+<div class="card"><h2>เนื้อหาเว็บ</h2><select id="ck">${Object.entries(K).map(([k,n])=>`<option value="${k}">${n}</option>`)}</select><input id="ct" placeholder="หัวข้อ"><textarea id="cx" placeholder="ข้อความ"></textarea><button onclick="addC()">เพิ่ม</button><button onclick="clearC()">ล้างหมวดนี้</button><pre style="white-space:pre-wrap">${E(JSON.stringify(C,null,1))}</pre></div>
+<div class="card"><h2>ลอตเตอรี่ Samphatsara</h2><button onclick="doDraw()">สุ่มออกรางวัลใหม่</button></div>
+<div class="card"><h2>ใบสมัคร Samphatsara</h2>${app.data.map(a=>`<p>@${E(a.profiles?.username)} — ${a.total}฿ — ${a.status} <a href="${E(a.form_proof)}" target="_blank">ฟอร์ม</a> <a href="${E(a.pay_proof)}" target="_blank">ชำระ</a> <button onclick="st(${a.id},'อนุมัติ')">อนุมัติ</button> <button onclick="st(${a.id},'ปฏิเสธ')">ปฏิเสธ</button></p>`).join('')||'ไม่มี'}</div>
+${me.role=='ceo'?`<div class="card"><h2>สมาชิก / สิทธิ์ (CEO)</h2>${mem.data.map(p=>`<p>@${E(p.username)} ${E(p.email)} <select onchange="role('${p.id}',this.value)">${['member','staff','ceo'].map(r=>`<option ${r==p.role?'selected':''}>${r}</option>`)}</select></p>`).join('')}</div>`:''}`}
+const ok=r=>{if(r.error)alert(r.error.message);else render()};
+const addAnn=async()=>ok(await sb.from('announcements').insert({scope:$('#as').value,title:$('#at').value,body:$('#ab').value}));
+const del=async(t,i)=>ok(await sb.from(t).delete().eq('id',i));
+const st=async(i,s)=>ok(await sb.from('sam_apps').update({status:s}).eq('id',i));
+const role=async(i,r)=>ok(await sb.from('profiles').update({role:r}).eq('id',i));
+const doDraw=async()=>ok(await sb.from('lottery_draws').insert({draw:{p1:rnd(6),p2:rnd(6),p3:rnd(6),f3:rnd(3),f2:rnd(2),l3:rnd(3),l2:rnd(2)}}));
+async function addC(){const k=$('#ck').value,{data}=await sb.from('site_content').select('value').eq('key',k).maybeSingle();ok(await sb.from('site_content').upsert({key:k,value:[...(data?.value||[]),{title:$('#ct').value,text:$('#cx').value}]}))}
+const clearC=async()=>ok(await sb.from('site_content').upsert({key:$('#ck').value,value:[]}));
+init();
+</script></body></html>
