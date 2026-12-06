@@ -118,8 +118,8 @@
     ['tab-feed', 'เชื่อมเว็บ Howl K. Ren', 'feed', false]
   ];
   CEO_TABS.forEach(x => { if (!BS_TABS.some(b => b[0] === x[0])) BS_TABS.push(x) });
-  const PAGES = [['home', 'หน้าหลัก'], ['info', 'ข้อมูล'], ['works', 'ผลงาน & โปรเจค'], ['hobbies', 'งานอดิเรก'], ['contact', 'ติดต่อ'], ['account', 'บัญชี']];
-  const SLOTS = [['icon', 'ไอคอนเว็บ (favicon)', 'image'], ['bg', 'พื้นหลังเว็บ', 'image'], ['loader', 'รูปหน้าโหลด', 'image'], ['badge', 'รูปบัตรประจำตัว', 'image'], ['musicDefault', 'เพลงทั่วไป (ทุกหน้า)', 'audio'], ['musicPage', 'เพลงเฉพาะหน้า', 'audio']];
+  const PAGES = [['home', 'หน้าหลัก'], ['info', 'ข้อมูล'], ['works', 'ผลงาน & โปรเจค'], ['shop', 'สินค้า'], ['samphatsara', 'Samphatsara'], ['account', 'บัญชี']];
+  const SLOTS = [['icon', 'ไอคอนเว็บ (favicon)', 'image'], ['bg', 'พื้นหลังเว็บ', 'image'], ['loader', 'รูปหน้าโหลด', 'image'], ['badge', 'รูปบัตร ด้านหน้า', 'image'], ['badgeBack', 'รูปบัตร ด้านหลัง (รูปบุคคล)', 'image'], ['musicDefault', 'เพลงทั่วไป (ทุกหน้า)', 'audio'], ['musicPage', 'เพลงเฉพาะหน้า', 'audio']];
 
   window.mediaSlot = async (slot, kind) => {
     const f = $('#up-' + slot)?.files?.[0];
@@ -129,7 +129,8 @@
       if (slot === 'icon') return cfgSet('icon', url);
       if (slot === 'bg') return cfgSet('bg', url);
       if (slot === 'loader') return cfgSet('loader', { ...(S.cfg.loader || {}), img: url });
-      if (slot === 'badge') return cfgSet('badge', { ...(S.cfg.badge || {}), photo: url });
+      if (slot === 'badge') return cfgSet('badge', { ...(S.cfg.badge || {}), front: url });
+      if (slot === 'badgeBack') return cfgSet('badge', { ...(S.cfg.badge || {}), back: url });
       if (slot === 'musicDefault') return cfgSet('music', { ...m, default: url });
       if (slot === 'musicPage') return cfgSet('music', { ...m, pages: { ...(m.pages || {}), [v('mpage') || 'home']: url } });
     } catch (e) { fail(e.message) }
@@ -156,7 +157,7 @@
       if (val.default) val.default = safeUrl(val.default);
       val.pages = Object.fromEntries(Object.entries(val.pages || {}).map(([k, u]) => [k, safeUrl(u)]).filter(([, u]) => u));
     }
-    if (key === 'badge' && val.photo) val.photo = safeUrl(val.photo);
+    if (key === 'badge') { val.front = safeUrl(val.front) || ''; val.back = safeUrl(val.back) || ''; delete val.photo }
     if (key === 'loader') { if (val.img) val.img = safeUrl(val.img); if (Array.isArray(val.lines)) val.lines = val.lines.slice(0, 8).map(l => String(l).slice(0, 80)) }
     if (key === 'feed' && val.url) val.url = safeUrl(val.url);
     if (key === 'feed' && val.hero_site) val.hero_site = safeUrl(val.hero_site);
@@ -206,5 +207,5 @@
     }
   };
   // extra achievements from the badge and the lanyard
-  if (typeof ACH !== 'undefined') ACH.push({ id: 'flip', th: 'พลิกบัตร', d: 'พลิกบัตรประจำตัว', i: 'spark' }, { id: 'pull', th: 'ดึงป้าย', d: 'ดึงบัตรประจำตัวออกจากสายคล้อง', i: 'flame' });
+  if (typeof ACH !== 'undefined') ACH.push({ id: 'flip', th: 'พลิกบัตร', d: 'พลิกบัตรประจำตัว', i: 'spark' });
 })();

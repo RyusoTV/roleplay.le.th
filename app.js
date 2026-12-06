@@ -14,8 +14,8 @@ window.S = S;
 
 /* ----- i18n: missing keys fall back to English, then Thai ----- */
 const T = {
-  th: { home: 'หน้าหลัก', info: 'ข้อมูล', works: 'ผลงาน', hobbies: 'งานอดิเรก', contact: 'ติดต่อ', account: 'บัญชี',
-    en_home: 'Home', en_info: 'About', en_works: 'Works', en_hobbies: 'Hobbies', en_contact: 'Contact', en_account: 'Account',
+  th: { home: 'หน้าหลัก', info: 'ข้อมูล', works: 'โปรเจค', shop: 'สินค้า', social: 'โซเชียล', samphatsara: 'Samphatsara', account: 'บัญชี',
+    en_home: 'Home', en_info: 'About', en_works: 'Projects', en_account: 'Account',
     login: 'เข้าสู่ระบบ', signup: 'สมัครสมาชิก', logout: 'ออกจากระบบ', enter: 'เข้าสู่เว็บไซต์', skip: 'ข้ามอินโทร',
     ld1: 'เชื่อมต่อเซิร์ฟเวอร์', ld2: 'โหลดการตั้งค่าเว็บไซต์', ld3: 'โหลดรายชื่อสมาชิก', ld4: 'โหลดข่าวสาร', ld5: 'พร้อมแล้ว',
     online: 'ออนไลน์', mem_l: 'สมาชิก', exec: 'ผู้บริหาร', staff: 'Staff Members', member: 'สมาชิก',
@@ -30,7 +30,7 @@ const T = {
     backstage: 'หลังบ้าน', edit_site: 'แก้ไขเว็บไซต์', shop_empty: 'ยังไม่มีสินค้า ทีมงานจะเพิ่มเร็วๆ นี้', soon: 'เร็วๆ นี้',
     hero_btn1: 'ดูข้อมูลของฉัน', hero_btn2: 'ติดต่อฉัน', journey: 'เส้นทาง', contact_t: 'ติดต่อ', follow: 'ติดตามผลงาน',
     close_t: 'ปิดเมนู', cmd_hint: 'พิมพ์เพื่อค้นหาหน้า หรือคำสั่ง...', chapter: 'ตอนที่' },
-  en: { home: 'Home', info: 'About', works: 'Works', hobbies: 'Hobbies', contact: 'Contact', account: 'Account', login: 'Log in', signup: 'Sign up', logout: 'Log out', enter: 'Enter the site', skip: 'Skip intro', dname: 'Display name', email: 'Email', pw: 'Password', pw2: 'Confirm password', save: 'Save', member: 'Member', staff: 'Staff Members', exec: 'Executive', news: 'Latest chapters', no_news: 'No news yet', online: 'online', mem_l: 'members', hero_btn1: 'View my info', hero_btn2: 'Contact me', cmd_hint: 'Type to find a page or command...', chapter: 'Chapter', journey: 'Journey', contact_t: 'Contact', follow: 'Follow the works', fill: 'Fill in every field correctly', no_backend: 'Add your Supabase key in app.js' }
+  en: { home: 'Home', info: 'About', works: 'Projects', shop: 'Shop', social: 'Social', samphatsara: 'Samphatsara', account: 'Account', login: 'Log in', signup: 'Sign up', logout: 'Log out', enter: 'Enter the site', skip: 'Skip intro', dname: 'Display name', email: 'Email', pw: 'Password', pw2: 'Confirm password', save: 'Save', member: 'Member', staff: 'Staff Members', exec: 'Executive', news: 'Latest chapters', no_news: 'No news yet', online: 'online', mem_l: 'members', hero_btn1: 'View my info', hero_btn2: 'Contact me', cmd_hint: 'Type to find a page or command...', chapter: 'Chapter', journey: 'Journey', contact_t: 'Contact', follow: 'Follow the works', fill: 'Fill in every field correctly', no_backend: 'Add your Supabase key in app.js' }
 };
 window.T = T;
 const t = k => T[lang]?.[k] ?? T.en[k] ?? T.th[k] ?? k;
@@ -101,7 +101,7 @@ let lastLoad = 0, poll = 0, rt;
 async function load(step) {
   if (!sb) return;
   for (let i = 0; i < 3; i++) {
-    try { await _load(step); lastLoad = Date.now(); ls('le_cache', JSON.stringify({ c: S.cfg, p: S.prof, n: S.news })); return }
+    try { await Promise.race([_load(step), new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 9000))]); lastLoad = Date.now(); ls('le_cache', JSON.stringify({ c: S.cfg, p: S.prof, n: S.news })); return }
     catch (e) { await sleep(500 * 2 ** i) }
   }
   try { const c = JSON.parse(ls('le_cache')); S.cfg = c.c; S.prof = c.p; S.news = c.n } catch (e) {}
@@ -121,9 +121,10 @@ window.avatar = avatar; window.roleTxt = roleTxt;
 const CORE = [
   { id: 'home', i: 'home', en: 'Home', th: 'หน้าหลัก' },
   { id: 'info', i: 'info', en: 'About', th: 'ข้อมูล' },
-  { id: 'works', i: 'book', en: 'Works', th: 'ผลงาน' },
-  { id: 'hobbies', i: 'spark', en: 'Hobbies', th: 'งานอดิเรก' },
-  { id: 'contact', i: 'mail', en: 'Contact', th: 'ติดต่อ' },
+  { id: 'works', i: 'book', en: 'Projects', th: 'โปรเจค' },
+  { id: 'shop', i: 'bag', en: 'Shop', th: 'สินค้า' },
+  { id: 'social', i: 'share', en: 'Social', th: 'โซเชียล' },
+  { id: 'samphatsara', i: 'moon', en: 'Samphatsara', th: 'Samphatsara' },
   { id: 'account', i: 'user', en: 'Account', th: 'บัญชี' }
 ];
 const isCore = id => CORE.some(m => m.id === id);
@@ -151,7 +152,7 @@ function renderShell(activeId) {
       ${S.me ? `<button class="btn sm snd chip" id="acct" aria-label="account">${avatar(S.me)}<span>${esc(S.me.display_name)}</span></button>` : `<button class="btn sm pri snd" id="acct">${ic('user')}${t('login')}</button>`}
       <button class="burger" id="burger" aria-label="${esc(t('close_t'))}" aria-expanded="false"><div><span></span><span></span><span></span></div></button>
     </div>`;
-  $('#drawer').innerHTML = `<nav aria-label="main">${menu().map(m => `<a href="#${esc(m.id)}" class="${m.id === cur.id ? 'on' : ''}"><span>${esc(label(m))}</span><small>${esc(isCore(m.id) ? m.en : (m.en || ''))}</small></a>`).join('')}</nav>
+  $('#drawer').innerHTML = `<nav aria-label="main">${menu().map(m => window.drawerItem(m, cur)).join('')}</nav>
     <div class="extra">${S.me ? `${esc(S.me.display_name)} · ${roleTxt(S.me.role)}` : t('login')}</div>`;
   $('#dock').innerHTML = `${isStaff() ? `<button class="btn sm snd" id="dBack">${ic('gear')}${t('backstage')}</button><button class="btn sm pri snd" id="dEdit">${ic('palette')}${t('edit_site')}</button>` : `<button class="btn sm snd" id="dBack">${ic('lock')}${t('backstage')}</button>`}`;
   $('#lg').onchange = e => { lang = e.target.value; ls('le_lang', lang); render() };
@@ -188,7 +189,7 @@ window.niceErr = niceErr;
 function render(anim) {
   const raw = route(), isProj = raw.startsWith('p/');
   let pid = ''; try { pid = decodeURIComponent(raw.slice(2)) } catch (e) { pid = '' }
-  const id = isProj ? 'works' : raw, m = menu().find(x => x.id === id) || CORE[0];
+  const id = isProj ? 'works' : raw.split('/')[0], m = menu().find(x => x.id === id) || CORE[0];
   renderShell(m.id);
   const el = $('#view');
   const html = isProj ? window.VIEWS.project(pid) : (window.VIEWS?.[m.id] || (() => `<h2 class="sec">${esc(label(m))}</h2><div class="plate"><p style="white-space:pre-wrap">${esc(m.body || '')}</p></div>`))();
@@ -217,12 +218,28 @@ function authDlg(mode) {
     <button class="btn pri" onclick="${mode}()">${t(mode)}</button>`);
 }
 window.authDlg = authDlg;
+/* if the account signed in but has no profile row, create a plain member profile for it (role is never set from the client) */
+async function ensureProfile() {
+  if (!sb || !S.uid || S.me) return;
+  const { data } = await sb.auth.getUser(); const u = data?.user; if (!u) return;
+  const meta = u.user_metadata || {};
+  const base = String(meta.username || (u.email || '').split('@')[0] || '').replace(/[^A-Za-z0-9_.]/g, '').slice(0, 20);
+  const names = [base.length >= 3 ? base : null, 'user' + u.id.replace(/-/g, '').slice(0, 8)].filter(Boolean);
+  for (const username of names) {
+    const { error } = await sb.from('profiles').insert({ id: u.id, username, display_name: String(meta.display_name || username).slice(0, 40), role: 'member' });
+    if (!error) break;
+    if (!/duplicate|unique/i.test(error.message)) { toast(niceErr(error.message)); break }
+  }
+  await load();
+}
+window.ensureProfile = ensureProfile;
+
 async function login() {
   if (!sb) return fail(t('no_backend')); if (!gate('auth')) return fail(t('wait'));
   const { error } = await sb.auth.signInWithPassword({ email: v('e'), password: v('p') });
   if (error) return fail(niceErr(error.message));
-  dlg.close(); await load(); render(); SFX.ok();
-  if (S.me) toast(t('welcome')); else toast('เข้าสู่ระบบแล้ว แต่ไม่พบโปรไฟล์ กรุณาติดต่อทีมงาน');
+  dlg.close(); await load(); if (!S.me) await ensureProfile(); render(); SFX.ok();
+  if (S.me) toast(t('welcome')); else toast('เข้าสู่ระบบแล้ว แต่สร้างโปรไฟล์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
 }
 async function signup() {
   if (!sb) return fail(t('no_backend'));
@@ -301,5 +318,5 @@ let lastH; document.addEventListener('pointerover', e => { const s = e.target.cl
 /* keep the header, drawer and account page in sync with the session (fixes "logged in but account not shown") */
 if (sb) sb.auth.onAuthStateChange(async (ev) => {
   if (!started || !['SIGNED_IN', 'SIGNED_OUT', 'USER_UPDATED'].includes(ev)) return;
-  await load(); render();
+  await load(); if (ev === 'SIGNED_IN' && !S.me) await ensureProfile(); render();
 });

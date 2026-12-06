@@ -16,7 +16,7 @@
   addEventListener('pointermove', e => { mx = e.clientX / W - .5; my = e.clientY / H - .5; });
   const spawnShooter = () => shooters.push({ x: Math.random() * W * .9, y: Math.random() * H * .4, vx: 9 + Math.random() * 5, vy: 4 + Math.random() * 3, life: 1 });
   setInterval(() => { if (!RM && !document.hidden && Math.random() < .55) spawnShooter(); }, 3800);
-  (function frame() {
+  (function frame() { if (document.body.classList.contains('lite')) return requestAnimationFrame(frame);
     bx.clearRect(0, 0, W, H);
     for (const s of stars) {
       if (!RM) { s.y = (s.y + s.z * .09) % H; s.t += .02; }
@@ -33,7 +33,7 @@
   const csize = () => { cw = cv.width = innerWidth; ch = cv.height = innerHeight };
   addEventListener('resize', csize); csize();
   if (isFine && !RM) addEventListener('pointermove', e => { trail.push({ x: e.clientX, y: e.clientY, life: 1 }); if (trail.length > 28) trail.shift() }, { passive: true });
-  (function tick() {
+  (function tick() { if (document.body.classList.contains('lite')) return requestAnimationFrame(tick);
     cx.clearRect(0, 0, cw, ch);
     for (let i = 0; i < trail.length; i++) {
       const p = trail[i]; p.life -= .05;

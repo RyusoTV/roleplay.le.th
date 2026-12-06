@@ -6,14 +6,6 @@ const DEF = {
     { title: 'Samphatsara', tag: 'Minecraft Bedrock', progress: 70, body: 'โปรเจคแอดออนและเซิร์ฟเวอร์ Minecraft Bedrock', link: '' },
     { title: 'NATIONSFORUM', tag: 'Coming soon', progress: 15, body: 'เร็วๆ นี้', link: '' }
   ],
-  hobbies: [
-    { name: 'อ่านนิยาย', icon: 'book', desc: 'ชอบอ่านแนวลึกลับและปรัชญา' },
-    { name: 'เขียนเรื่อง', icon: 'note', desc: 'ร่างโครงเรื่องและตัวละคร' },
-    { name: 'เกมและ Minecraft', icon: 'pad', desc: 'สร้างโลกและแอดออน' },
-    { name: 'ดนตรี', icon: 'play', desc: 'ฟังเพลงประกอบตอนดึก' },
-    { name: 'ถ่ายภาพ', icon: 'cam', desc: 'จับแสงและท้องฟ้า' },
-    { name: 'ดูดาว', icon: 'moon', desc: 'เฝ้ามองดาวทุกคืน' }
-  ],
   links: [
     { name: 'YouTube', icon: 'play', url: 'https://youtube.com/@luminaetherofficial' },
     { name: 'Facebook', icon: 'chat', url: 'https://www.facebook.com/share/1ELhH6bZ2u/' },
@@ -21,9 +13,6 @@ const DEF = {
     { name: 'LINE', icon: 'chat', url: 'https://lin.ee/Pqo4ovr' },
     { name: 'Discord', icon: 'pad', url: 'https://discord.gg/7tWSvdKcRp' },
     { name: 'Instagram', icon: 'cam', url: 'https://www.instagram.com/luminaethercompany' }
-  ],
-  skills: [
-    { name: 'การเขียนเรื่อง', level: 80 }, { name: 'การออกแบบ', level: 65 }, { name: 'Minecraft Dev', level: 75 }, { name: 'การจัดการชุมชน', level: 70 }
   ],
   journey: [
     { y: '01', th: 'จุดเริ่มต้น', en: 'The Beginning' }, { y: '02', th: 'ผลงานชุดแรก', en: 'First Works' },
@@ -63,7 +52,7 @@ const VIEWS = {
         ${window.signature(h.name || 'Howl K. Ren')}
         <div class="cta">
           <a class="btn pri snd" href="#info">${ic('info')}${t('hero_btn1')}</a>
-          <a class="btn snd" href="#contact">${ic('mail')}${t('hero_btn2')}</a>
+          <a class="btn snd" href="#info">${ic('mail')}${t('hero_btn2')}</a>
         </div>
       </div>
       <div class="hero-badge">${window.badgeHTML()}</div>
@@ -104,25 +93,8 @@ const VIEWS = {
         <span class="spine"></span><span class="shine"></span><span class="tag2">${esc(w.tag || '')}</span>
         <span class="book-ico">${ic(['book', 'project', 'layers', 'code', 'globe'][i % 5])}</span>
         <span class="ttl">${esc(w.title)}</span><span class="prog"><b></b></span></div>`).join('');
-    return `<h2 class="sec reveal"><span class="k">Works</span>${t('works')}</h2>
-      <div class="shelf">${books}</div>
-      <h2 class="sec reveal"><span class="k">Shop</span>${t('nav_shop') || 'สินค้า'}</h2>
-      <div class="plate reveal"><p class="muted">${t('shop_empty')}</p></div>`;
-  },
-  hobbies() {
-    return `<h2 class="sec reveal"><span class="k">Hobbies</span>${t('hobbies')}</h2>
-      <div class="grid">${arr('hobbies').map(h => `<div class="plate tile reveal"><span class="ico-box">${icon(h.icon)}</span><div><b>${esc(h.name)}</b><br><small class="muted">${esc(h.desc || '')}</small></div></div>`).join('')}</div>
-      <h2 class="sec reveal"><span class="k">Trophy</span>${t('achievements') || 'ความสำเร็จ'}</h2>
-      <div class="plate reveal"><div class="row"><span class="ico-box" style="color:var(--gold)">${ic('trophy')}</span><div style="flex:1"><b>ปลดล็อก <span id="achCount2">0</span> / <span id="achTotal2">0</span></b><br><small class="muted">สำรวจเว็บไซต์เพื่อปลดล็อกความสำเร็จ</small></div><button class="btn sm pri snd" onclick="openAch()">${ic('trophy')}ดูทั้งหมด</button></div></div>`;
-  },
-  contact() {
-    return `<h2 class="sec reveal"><span class="k">Contact</span>${t('contact_t')}</h2>
-      <div class="grid">
-        <div class="plate tile reveal"><span class="ico-box">${ic('mail')}</span><div style="flex:1"><b>luminaethercompany@gmail.com</b><br><small class="muted">${t('email')}</small></div>
-          <button class="btn sm snd" onclick="copyText('luminaethercompany@gmail.com')">คัดลอก</button></div>
-      </div>
-      <h2 class="sec reveal"><span class="k">Social</span>${t('follow')}</h2>
-      <div class="grid">${arr('links').map(l => { const u = safeUrl(l.url); return u ? `<a class="plate tile reveal snd" href="${u}" target="_blank" rel="noopener noreferrer"><span class="ico-box">${icon(l.icon)}</span><b>${esc(l.name)}</b></a>` : '' }).join('')}</div>`;
+    return `<h2 class="sec reveal"><span class="k">Projects</span>${t('works')}</h2>
+      <div class="shelf">${books}</div>`;
   },
   account() {
     if (!S.me) return `<h2 class="sec reveal"><span class="k">Account</span>${t('account')}</h2>
@@ -169,8 +141,8 @@ window.newsDlg = () => show(field('nt', t('title')) + `<label for="nb">${t('body
 
 /* ===== backstage: หลังบ้าน ===== */
 const BS_TABS = [
-  ['tab-hobby', 'งานอดิเรก', 'hobbies', true], ['tab-works', 'ผลงาน', 'works', true], ['tab-newpage', 'หน้าใหม่', null, true],
-  ['tab-skills', 'ทักษะ', 'skills', true], ['tab-links', 'ลิงก์ (หน้าโซเชียล)', 'links', true], ['tab-contact', 'ช่องทางติดต่อ', 'contacts', true],
+  ['tab-works', 'โปรเจค', 'works', true], ['tab-shop', 'สินค้า', 'shop', true], ['tab-spinfo', 'Samphatsara · ข้อมูล', 'sp_info', true], ['tab-sppay', 'Samphatsara · ชำระเงิน', 'sp_pay', false], ['tab-spprize', 'Samphatsara · เงินรางวัล', 'sp_prize', false], ['tab-texts', 'แก้ข้อความหน้าเว็บ', 'texts', false], ['tab-newpage', 'หน้าใหม่', null, true],
+  ['tab-links', 'ลิงก์ (หน้าโซเชียล)', 'links', true], ['tab-contact', 'ช่องทางติดต่อ', 'contacts', true],
   ['tab-hero', 'หน้าโหลด / หน้าแรก', 'hero', true], ['tab-news', 'ข้อความทั้งหมด', null, false], ['tab-people', 'สมาชิก', null, false], ['tab-settings', 'ตั้งค่า', null, false]
 ];
 const TAB_TPL = {
@@ -221,10 +193,13 @@ function menuDel(id) { cfgSet('menu', customMenu().filter(m => m.id !== id)).the
 async function saveJson(key) {
   let val; try { val = JSON.parse($('#ta-' + key).value) } catch (e) { return fail('JSON ไม่ถูกต้อง') }
   if (JSON.stringify(val).length > 18000) return fail('ข้อมูลยาวเกินไป');
-  if (key === 'hero' && (typeof val !== 'object' || Array.isArray(val))) return fail('ต้องเป็นวัตถุ {}');
-  if (key !== 'hero' && !Array.isArray(val)) return fail('ต้องเป็นรายการ [ ]');
+  if (['hero','sp_pay','sp_prize','texts'].includes(key) && (typeof val !== 'object' || Array.isArray(val))) return fail('ต้องเป็นวัตถุ {}');
+  if (!['hero','sp_pay','sp_prize','texts'].includes(key) && !Array.isArray(val)) return fail('ต้องเป็นรายการ [ ]');
   if (key === 'links') val = val.map(l => ({ ...l, url: safeUrl(l.url) })).filter(l => l.url);
   if (key === 'works') val = val.map(w => ({ ...w, link: safeUrl(w.link) || '' }));
+  if (key === 'shop') val = val.map(p => ({ ...p, img: safeUrl(p.img) || '', link: safeUrl(p.link) || '' }));
+  if (key === 'sp_info') val = val.map(p => ({ ...p, img: safeUrl(p.img) || '' }));
+  if (key === 'sp_pay' && val.qr) val.qr = safeUrl(val.qr) || '';
   const tab = BS_TABS.find(x => x[2] === key)?.[0] || 'tab-settings';
   await cfgSet(key, val); backstage(tab);
 }
