@@ -1,6 +1,6 @@
 /* ===== app.js · core: config, data, auth, shell, sound, icons ===== */
 /* ===== CONFIG: paste your Supabase anon (public) key ===== */
-const CFG = { URL: 'https://tdygzzlhhoutzxctbscf.supabase.co', KEY: 'PASTE_SUPABASE_ANON_KEY' };
+const CFG = { URL: 'https://tdygzzlhhoutzxctbscf.supabase.co', KEY: 'sb_publishable_KijdNxL3RZ-gT5x-pLh2wQ_A05xVdVC' };
 const sb = CFG.KEY.startsWith('PASTE') ? null : supabase.createClient(CFG.URL, CFG.KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }, realtime: { params: { eventsPerSecond: 10 } } });
 
 const $ = s => document.querySelector(s);
