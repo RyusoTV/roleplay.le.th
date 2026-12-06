@@ -18,8 +18,8 @@
     const b = cfgBadge(), url = safeUrl(b.photo);
     const photo = url ? `<img src="${url}" alt="" loading="lazy">` : LINE_PORTRAIT;
     return `<div class="lanyard" id="lanyard" style="--c:${esc(b.color)}">
-      <div class="strap-wrap" id="strapW"><svg class="strap" viewBox="0 0 40 300" preserveAspectRatio="none" aria-hidden="true"><path d="M14 0 L20 300 L26 0" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M14 0 L20 300 L26 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="5" opacity=".25"/></svg>
-        <div class="clip"></div></div>
+      <div class="strap-wrap" id="strapW"><svg class="strap" id="strapSvg" viewBox="0 0 40 292" preserveAspectRatio="none" aria-hidden="true"><path d="M14 0 L20 292 L26 0" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M14 0 L20 292 L26 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="5" opacity=".25"/></svg>
+        <div class="clip"></div>
       <div class="badge-drag" id="bdrag" tabindex="0" role="button" aria-label="ID badge, tap to flip, drag to pull">
         <div class="badge-card" id="bcard">
           <div class="face front">
@@ -36,6 +36,7 @@
             <div class="b-foot"><span class="b-stripe"></span><span>TAP TO FLIP</span></div>
           </div>
         </div>
+      </div>
       </div>
       <button class="btn sm pri snd badge-reset" id="bReset" tabindex="-1">${ic('plus')}ใส่บัตรกลับ</button>
     </div>`;
@@ -92,13 +93,13 @@
     function flip() { card.classList.toggle('flipped'); SFX.click(); window.unlock?.('flip') }
     function detach() {
       if (st.fallen) return; st.fallen = true; st.drag = false;
-      SFX.err(); drag.classList.add('fallen'); wrap.style.opacity = '0'; drag.closest('.lanyard')?.classList.add('gone');
+      SFX.err(); drag.classList.add('fallen'); const strap = document.getElementById('strapSvg'); if (strap) { strap.style.transition = 'opacity .4s'; strap.style.opacity = '0' } drag.closest('.lanyard')?.classList.add('gone');
       card.style.transition = 'transform 1.2s cubic-bezier(.5,0,.9,.4)';
       card.style.transform = 'translate(0,110vh) rotate(38deg)';
       window.unlock?.('pull');
     }
     reset?.addEventListener('click', () => {
-      st.fallen = false; st.a = .3; st.v = 0; wrap.style.opacity = '1'; drag.classList.remove('fallen'); drag.closest('.lanyard')?.classList.remove('gone');
+      st.fallen = false; st.a = .3; st.v = 0; const strap = document.getElementById('strapSvg'); if (strap) strap.style.opacity = '1'; drag.classList.remove('fallen'); drag.closest('.lanyard')?.classList.remove('gone');
       card.style.transition = 'none'; card.style.transform = 'translate(0,0)'; void card.offsetWidth; card.style.transition = '';
       SFX.ok();
     });

@@ -148,6 +148,7 @@ function renderShell(activeId) {
       <select id="lg" aria-label="language">${['th', 'en'].map(l => `<option value="${l}" ${l === lang ? 'selected' : ''}>${l.toUpperCase()}</option>`).join('')}</select>
       <button class="btn ico ghost snd" id="mt" aria-label="sound">${ic(mute ? 'mute' : 'sound')}</button>
       <button class="btn ico ghost snd" id="cmdBtn" aria-label="command palette">${ic('cmd')}</button>
+      ${S.me ? `<button class="btn sm snd chip" id="acct" aria-label="account">${avatar(S.me)}<span>${esc(S.me.display_name)}</span></button>` : `<button class="btn sm pri snd" id="acct">${ic('user')}${t('login')}</button>`}
       <button class="burger" id="burger" aria-label="${esc(t('close_t'))}" aria-expanded="false"><div><span></span><span></span><span></span></div></button>
     </div>`;
   $('#drawer').innerHTML = `<nav aria-label="main">${menu().map(m => `<a href="#${esc(m.id)}" class="${m.id === cur.id ? 'on' : ''}"><span>${esc(label(m))}</span><small>${esc(isCore(m.id) ? m.en : (m.en || ''))}</small></a>`).join('')}</nav>
@@ -156,6 +157,7 @@ function renderShell(activeId) {
   $('#lg').onchange = e => { lang = e.target.value; ls('le_lang', lang); render() };
   $('#mt').onclick = () => { mute = !mute; ls('le_mute', mute ? '1' : '0'); $('#mt').innerHTML = ic(mute ? 'mute' : 'sound'); if (!mute) SFX.click() };
   $('#cmdBtn').onclick = () => window.openCmd?.();
+  $('#acct').onclick = () => (S.me ? (location.hash = '#account') : authDlg('login'));
   $('#burger').onclick = () => toggleDrawer();
   $('#dBack').onclick = () => (isStaff() ? window.backstage?.('tab-news') : authDlg('login'));
   if ($('#dEdit')) $('#dEdit').onclick = () => window.backstage?.('tab-settings');
@@ -210,7 +212,8 @@ async function login() {
   if (!sb) return fail(t('no_backend')); if (!gate('auth')) return fail(t('wait'));
   const { error } = await sb.auth.signInWithPassword({ email: v('e'), password: v('p') });
   if (error) return fail(error.message);
-  dlg.close(); await load(); render(); SFX.ok(); toast(t('welcome'));
+  dlg.close(); await load(); render(); SFX.ok();
+  if (S.me) toast(t('welcome')); else toast('เข้าสู่ระบบแล้ว แต่ไม่พบโปรไฟล์ กรุณาติดต่อทีมงาน');
 }
 async function signup() {
   if (!sb) return fail(t('no_backend'));
@@ -285,3 +288,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && st
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 document.addEventListener('click', e => { if (e.target.closest('.snd')) SFX.click() });
 let lastH; document.addEventListener('pointerover', e => { const s = e.target.closest('.snd'); if (s && s !== lastH) { lastH = s; SFX.hover() } });
+
+/* keep the header, drawer and account page in sync with the session (fixes "logged in but account not shown") */
+if (sb) sb.auth.onAuthStateChange(async (ev) => {
+  if (!started || !['SIGNED_IN', 'SIGNED_OUT', 'USER_UPDATED'].includes(ev)) return;
+  await load(); render();
+});
