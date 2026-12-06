@@ -180,10 +180,12 @@ addEventListener('keydown', e => { if (e.key === 'Escape') toggleDrawer(false) }
 
 /* ----- render (views live in views.js) ----- */
 function render(anim) {
-  const id = route(), m = menu().find(x => x.id === id) || CORE[0];
+  const raw = route(), isProj = raw.startsWith('p/');
+  let pid = ''; try { pid = decodeURIComponent(raw.slice(2)) } catch (e) { pid = '' }
+  const id = isProj ? 'works' : raw, m = menu().find(x => x.id === id) || CORE[0];
   renderShell(m.id);
   const el = $('#view');
-  el.innerHTML = (window.VIEWS?.[m.id] || (() => `<h2 class="sec">${esc(label(m))}</h2><div class="plate"><p style="white-space:pre-wrap">${esc(m.body || '')}</p></div>`))();
+  el.innerHTML = isProj ? window.VIEWS.project(pid) : (window.VIEWS?.[m.id] || (() => `<h2 class="sec">${esc(label(m))}</h2><div class="plate"><p style="white-space:pre-wrap">${esc(m.body || '')}</p></div>`))();
   if (anim) { el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); SFX.page() }
   window.reveal?.(el); window.countUp?.(el); window.afterRender?.(m.id);
   toggleDrawer(false);

@@ -194,7 +194,7 @@ window.hashChanged = (id) => {
 document.addEventListener('click', e => { if (e.target.closest?.('.book')) unlock('reader') });
 
 /* ---------- 14. Cover tap → wish well; countdown ticker; hooks into render ---------- */
-document.addEventListener('click', e => { if (e.target.closest?.('#cover')) window.wishQuote() });
+document.addEventListener('click', e => { if (e.target.closest?.('.b-photo')) window.wishQuote() });
 setInterval(tickCountdown, 1000);
 const _afterRender = window.afterRender;
 window.afterRender = (id) => {

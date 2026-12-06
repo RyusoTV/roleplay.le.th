@@ -57,6 +57,7 @@ const VIEWS = {
     const ms = arr('journey').slice(0, 4);
     return `<section class="hero">
       <div class="hero-txt">
+        <div class="hero-art">${window.lineArtHero()}</div>
         <h1>${lines}</h1>
         <p class="sub" id="typeSub">${esc((h.subs || DEF.hero.subs)[0])}</p>
         ${window.signature(h.name || 'Howl K. Ren')}
@@ -65,7 +66,7 @@ const VIEWS = {
           <a class="btn snd" href="#contact">${ic('mail')}${t('hero_btn2')}</a>
         </div>
       </div>
-      <div class="cover"><i class="orb"></i><div class="cover-card" id="cover">${coverHtml()}</div></div>
+      <div class="hero-badge">${window.badgeHTML()}</div>
       <div class="hero-foot">
         <span class="chip-stat"><i class="dot"></i><span id="live">${Math.max(S.online, 1)} ${t('online')}</span></span>
         <span class="chip-stat">${ic('user')}<b data-count="${S.prof.length}">0</b> ${t('mem_l')}</span>
@@ -89,7 +90,7 @@ const VIEWS = {
   },
   info() {
     const g = r => S.prof.filter(p => p.role === r);
-    const sec = (h, a) => a.length ? `<h2 class="sec reveal">${h}</h2><div class="grid">${a.map(p => `<div class="plate row reveal">${avatar(p)}<div><b>${esc(p.display_name)}</b><br><span class="role ${p.role}">${roleTxt(p.role)}</span>${p.bio ? `<br><small class="muted">${esc(p.bio)}</small>` : ''}</div></div>`).join('')}</div>` : '';
+    const sec = (h, a) => a.length ? `<h2 class="sec reveal">${h}</h2><div class="grid">${a.map(p => `<div class="plate row reveal member" data-uid="${p.id}">${avatar(p)}<div><b>${esc(p.display_name)}</b><br><span class="role ${p.role}">${roleTxt(p.role)}</span>${p.bio ? `<br><small class="muted">${esc(p.bio)}</small>` : ''}</div></div>`).join('')}</div>` : '';
     const skills = arr('skills').map(s => `<div class="kv"><span>${esc(s.name)}</span><span class="muted">${+s.level || 0}%</span></div>
       <div class="barw" style="width:100%;margin:0 0 14px;height:6px;background:var(--line);border-radius:6px;overflow:hidden"><b style="display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:6px;transition:width 1.4s var(--ease)" data-w="${+s.level || 0}"></b></div>`).join('');
     return `<h2 class="sec reveal"><span class="k">About</span>${t('info')}</h2>
@@ -143,6 +144,7 @@ window.afterRender = (id) => {
   if (id === 'home') {
     window.typewrite($('#typeSub'), h.subs || DEF.hero.subs, 50);
   }
+  if (id === 'home') window.initBadge?.();
   if (id === 'info') requestAnimationFrame(() => document.querySelectorAll('[data-w]').forEach(b => b.style.width = b.dataset.w + '%'));
   if (id === 'works') document.querySelectorAll('.book').forEach(b => {
     const open = () => openWork(+b.dataset.i);
