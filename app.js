@@ -181,15 +181,24 @@ $('#scrim').onclick = () => toggleDrawer(false);
 addEventListener('keydown', e => { if (e.key === 'Escape') toggleDrawer(false) });
 
 /* ----- render (views live in views.js) ----- */
+let lastViewKey = '';
+const NICE_ERR = [[/invalid login credentials/i, 'อีเมลหรือรหัสผ่านไม่ถูกต้อง (ถ้าเพิ่งสมัคร ต้องกดลิงก์ยืนยันในอีเมลก่อน)'], [/email not confirmed/i, 'ยังไม่ได้ยืนยันอีเมล กรุณากดลิงก์ในอีเมลที่ได้รับ'], [/user not found|no user/i, 'ไม่พบบัญชีนี้ กรุณาสมัครสมาชิกก่อน'], [/already registered|already exists/i, 'อีเมลนี้สมัครแล้ว กรุณาเข้าสู่ระบบ'], [/rate limit|too many/i, 'ลองใหม่เร็วเกินไป รอสักครู่']];
+const niceErr = m => NICE_ERR.find(([r]) => r.test(String(m)))?.[1] || m;
+window.niceErr = niceErr;
 function render(anim) {
   const raw = route(), isProj = raw.startsWith('p/');
   let pid = ''; try { pid = decodeURIComponent(raw.slice(2)) } catch (e) { pid = '' }
   const id = isProj ? 'works' : raw, m = menu().find(x => x.id === id) || CORE[0];
   renderShell(m.id);
   const el = $('#view');
-  el.innerHTML = isProj ? window.VIEWS.project(pid) : (window.VIEWS?.[m.id] || (() => `<h2 class="sec">${esc(label(m))}</h2><div class="plate"><p style="white-space:pre-wrap">${esc(m.body || '')}</p></div>`))();
-  if (anim) { el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); SFX.page() }
-  window.reveal?.(el); window.countUp?.(el); window.afterRender?.(m.id);
+  const html = isProj ? window.VIEWS.project(pid) : (window.VIEWS?.[m.id] || (() => `<h2 class="sec">${esc(label(m))}</h2><div class="plate"><p style="white-space:pre-wrap">${esc(m.body || '')}</p></div>`))();
+  // data refreshes re-render often; only rebuild the page when its content actually changed (keeps the badge state stable)
+  const key = raw + '|' + html;
+  if (anim || key !== lastViewKey) {
+    el.innerHTML = html; lastViewKey = key;
+    if (anim) { el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); SFX.page() }
+    window.reveal?.(el); window.countUp?.(el); window.afterRender?.(m.id);
+  }
   toggleDrawer(false);
 }
 window.render = render;
@@ -211,7 +220,7 @@ window.authDlg = authDlg;
 async function login() {
   if (!sb) return fail(t('no_backend')); if (!gate('auth')) return fail(t('wait'));
   const { error } = await sb.auth.signInWithPassword({ email: v('e'), password: v('p') });
-  if (error) return fail(error.message);
+  if (error) return fail(niceErr(error.message));
   dlg.close(); await load(); render(); SFX.ok();
   if (S.me) toast(t('welcome')); else toast('เข้าสู่ระบบแล้ว แต่ไม่พบโปรไฟล์ กรุณาติดต่อทีมงาน');
 }

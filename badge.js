@@ -18,7 +18,7 @@
     const b = cfgBadge(), url = safeUrl(b.photo);
     const photo = url ? `<img src="${url}" alt="" loading="lazy">` : LINE_PORTRAIT;
     return `<div class="lanyard" id="lanyard" style="--c:${esc(b.color)}">
-      <div class="strap-wrap" id="strapW"><svg class="strap" id="strapSvg" viewBox="0 0 40 292" preserveAspectRatio="none" aria-hidden="true"><path d="M14 0 L20 292 L26 0" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M14 0 L20 292 L26 0" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="5" opacity=".25"/></svg>
+      <div class="strap-wrap" id="strapW"><svg class="strap" id="strapSvg" viewBox="0 0 40 292" overflow="visible" aria-hidden="true"><path class="sA" d="M14 0 L14 286" fill="none" stroke="currentColor" stroke-width="1.6"/><path class="sB" d="M26 0 L26 286" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
         <div class="clip"></div>
       <div class="badge-drag" id="bdrag" tabindex="0" role="button" aria-label="ID badge, tap to flip, drag to pull">
         <div class="badge-card" id="bcard">
@@ -47,6 +47,9 @@
     const wrap = document.getElementById('strapW'), drag = document.getElementById('bdrag'), card = document.getElementById('bcard'), reset = document.getElementById('bReset');
     if (!wrap || !drag) return;
     const st = { a: 0.12, v: 0, drag: false, sx: 0, sy: 0, dx: 0, dy: 0, moved: 0, fallen: false, lastX: 0 };
+    // the two strands always end exactly at the card's top edge (x = 14 / 26 in strap space)
+    const strands = [...wrap.querySelectorAll('svg.strap path')];
+    const setStrap = (tx, ty) => strands.forEach((p, i) => { const x = i === 0 ? 14 : 26, ex = x + tx, ey = 286 + ty; p.setAttribute('d', `M${x} 0 Q ${x + tx / 2} ${ey * .5} ${ex} ${ey}`) });
     const K = 0.0049, C = 0.018;
     let raf;
     const step = () => {
@@ -56,7 +59,7 @@
         st.a += st.v;
         wrap.style.transform = `rotate(${(st.a * 180 / Math.PI).toFixed(2)}deg)`;
       }
-      if (!st.drag && !st.fallen && Math.abs(st.dx) > .01) { st.dx *= .9; card.style.transform = `translate(${st.dx}px,0)`; }
+      if (!st.drag && !st.fallen && Math.abs(st.dx) > .01) { st.dx *= .9; card.style.transform = `translate(${st.dx}px,0)`; setStrap(st.dx * .6, 0); }
       raf = requestAnimationFrame(step);
     };
     if (!RM) step();
@@ -73,6 +76,7 @@
       st.moved = Math.max(st.moved, Math.hypot(st.dx, st.dy));
       // stretch the card under the pointer and let the strap follow sideways
       card.style.transform = `translate(${st.dx * .6}px,${st.dy * .8}px) rotate(${st.dx * .05}deg)`;
+      setStrap(st.dx * .6, st.dy * .8);
       st.v += (e.clientX - st.lastX) * .0009; st.lastX = e.clientX;
       if (st.dy > 170) detach();
     };
@@ -82,6 +86,7 @@
       if (st.moved < 6) flip();
       card.style.transition = 'transform .7s cubic-bezier(.2,1.6,.4,1)';
       card.style.transform = 'translate(0,0)';
+      setStrap(0, 0);
       setTimeout(() => (card.style.transition = ''), 720);
       st.dx = 0; st.dy = 0;
     };
@@ -93,13 +98,13 @@
     function flip() { card.classList.toggle('flipped'); SFX.click(); window.unlock?.('flip') }
     function detach() {
       if (st.fallen) return; st.fallen = true; st.drag = false;
-      SFX.err(); drag.classList.add('fallen'); const strap = document.getElementById('strapSvg'); if (strap) { strap.style.transition = 'opacity .4s'; strap.style.opacity = '0' } drag.closest('.lanyard')?.classList.add('gone');
+      SFX.err(); drag.classList.add('fallen'); setStrap(0, 0); drag.closest('.lanyard')?.classList.add('gone');
       card.style.transition = 'transform 1.2s cubic-bezier(.5,0,.9,.4)';
       card.style.transform = 'translate(0,110vh) rotate(38deg)';
       window.unlock?.('pull');
     }
     reset?.addEventListener('click', () => {
-      st.fallen = false; st.a = .3; st.v = 0; const strap = document.getElementById('strapSvg'); if (strap) strap.style.opacity = '1'; drag.classList.remove('fallen'); drag.closest('.lanyard')?.classList.remove('gone');
+      st.fallen = false; st.a = .3; st.v = 0; drag.classList.remove('fallen'); drag.closest('.lanyard')?.classList.remove('gone');
       card.style.transition = 'none'; card.style.transform = 'translate(0,0)'; void card.offsetWidth; card.style.transition = '';
       SFX.ok();
     });
