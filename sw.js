@@ -1,4 +1,4 @@
-const V='le-v1',A=['./','index.html','logo-dark.png','logo-light.png','manifest.webmanifest'];
+const V='le-v2',A=['./','index.html','style.css','app.js','views.js','fx.js','systems.js','logo-dark.png','logo-light.png','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(A)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 // same-origin only, network first; Supabase API calls are never cached

@@ -2,212 +2,60 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://tdygzzlhhoutzxctbscf.supabase.co wss://tdygzzlhhoutzxctbscf.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b1a44"><link rel="manifest" href="manifest.webmanifest">
-<title>LuminaEther Official</title>
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#05070f">
+<meta name="description" content="LuminaEther Official · Howl K. Ren · การเดินทางไม่มีวันสิ้นสุด">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="logo-dark.png">
+<title>LuminaEther Official</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#050a1c;--blue:#3b66e0;--star:#d5e3ff;--mute:#8f9dc2;--gold:#d3ad66;--line:rgba(140,170,255,.2);--glass:rgba(8,16,44,.7)}
-*{box-sizing:border-box;margin:0}
-body{background:var(--bg) center/cover fixed;color:var(--star);font:400 15px/1.65 Prompt,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% -10%,rgba(40,80,200,.35),transparent 60%)}
-#bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.ic{width:20px;height:20px;flex:none}.ic path{stroke-dasharray:1;stroke-dashoffset:0}
-.snd:hover .ic path{animation:draw .7s ease}
-@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border:1px solid var(--line);background:rgba(59,102,224,.14);color:var(--star);font:500 14px Prompt,sans-serif;cursor:pointer;border-radius:999px;transition:.25s;text-decoration:none}
-.btn:hover{background:rgba(59,102,224,.4);box-shadow:0 0 22px rgba(59,102,224,.45);transform:translateY(-1px)}
-.btn.pri{background:linear-gradient(135deg,#3b66e0,#1c3a9e);border-color:#6f93ff}
-.btn.sm{padding:5px 12px;font-size:12px}
-.lnk{background:none;border:0;color:var(--mute);cursor:pointer;font:inherit;margin-top:14px}
-input,textarea,select{width:100%;padding:10px 12px;margin:5px 0 12px;background:rgba(5,10,28,.85);border:1px solid var(--line);color:var(--star);border-radius:10px;font:inherit}
-label{font-size:13px;color:var(--mute)}
-/* intro */
-#intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(circle at 50% 38%,#12297a,#050a1c 68%);transition:opacity .9s,transform .9s,filter .9s}
-#intro.out{opacity:0;transform:scale(1.08);filter:blur(10px);pointer-events:none}
-.emb{position:relative;width:min(240px,56vw);aspect-ratio:1;margin:0 auto 22px}.emb.sm{width:130px}
-.emb img{width:100%;animation:rise 1.6s cubic-bezier(.2,.8,.2,1) both;filter:drop-shadow(0 0 28px rgba(80,130,255,.6))}
-.ring{position:absolute;inset:-12%;border:1px solid var(--line);border-top-color:#7fa2ff;border-radius:50%;animation:spin 5s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.86)}}
-#wm{font:700 clamp(26px,6vw,46px) Cinzel,serif;letter-spacing:.16em;color:#fff}
-#wm span{display:inline-block;animation:ltr .9s both}#wm small{display:block;font-size:.34em;letter-spacing:.7em;color:var(--mute);margin-top:6px;animation:ltr 1s 1.8s both}
-@keyframes ltr{from{opacity:0;filter:blur(8px);transform:translateY(14px)}}
-.tag{color:var(--mute);margin:14px 0 26px;font-size:13px}
-.barw{width:min(320px,70vw);height:3px;background:var(--line);margin:18px auto 8px;border-radius:2px;overflow:hidden}
-#bar{display:block;height:100%;width:0;background:linear-gradient(90deg,#3b66e0,#bcd2ff);box-shadow:0 0 12px #6f93ff;transition:width .3s}
-/* header */
-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:8px 22px;background:var(--glass);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;font:700 14px Cinzel,serif;letter-spacing:.14em;color:#fff;text-decoration:none}.brand img{height:38px}
-nav{display:flex;gap:2px;margin:0 auto}
-nav a{display:flex;align-items:center;gap:7px;padding:8px 14px;color:var(--mute);text-decoration:none;border-radius:10px;font-size:14px;transition:.25s}
-nav a:hover,nav a.on{color:#fff;background:rgba(59,102,224,.18)}nav a.on{box-shadow:inset 0 -2px 0 var(--blue)}
-.tools{display:flex;gap:8px;align-items:center}.tools select{width:auto;margin:0;padding:6px 8px}
-.chip{display:flex;align-items:center;gap:8px}.av{width:30px;height:30px;border-radius:50%;background:#1c3a9e center/cover;display:grid;place-items:center;font-weight:600;flex:none}
-main{max-width:1080px;margin:0 auto;padding:30px 20px 110px}
-#view.in{animation:wipe .6s cubic-bezier(.2,.8,.2,1)}@keyframes wipe{from{clip-path:inset(0 0 100% 0);opacity:0}}
-.plate{background:linear-gradient(160deg,rgba(25,45,110,.55),rgba(8,16,44,.75));box-shadow:inset 0 1px 0 var(--line);padding:22px;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px))}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin:14px 0 30px}
-h2{font:600 22px Prompt;margin:26px 0 4px;color:#fff}
-.hero{text-align:center;padding:30px 0 20px}.hero .emb{margin-bottom:14px}
-.live{color:var(--mute);font-size:13px;margin:10px 0 20px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4dffb0;margin-right:6px;animation:pulse 1.6s infinite}
-@keyframes pulse{50%{opacity:.25;transform:scale(1.5)}}
-.ticker{border-block:1px solid var(--line);padding:9px 0;overflow:hidden;white-space:nowrap;color:var(--star);margin:18px 0}.ticker span{display:inline-block;padding-left:100%;animation:tk 22s linear infinite}@keyframes tk{to{transform:translateX(-100%)}}
-.role{display:inline-block;font-size:12px;color:var(--mute)}.role.ceo{color:var(--gold);letter-spacing:.06em}.role.staff{color:#8fb0ff}
-.row{display:flex;gap:12px;align-items:center}.row>div{min-width:0}
-a.plate{color:inherit;text-decoration:none;display:block;transition:.3s}a.plate:hover{transform:translateY(-4px);filter:brightness(1.25)}
-.nw time{font-size:12px;color:var(--mute)}.nw p{white-space:pre-wrap}
-dialog{margin:auto;width:min(480px,92vw);max-height:90vh;overflow:auto;border:1px solid var(--line);background:#0a1330;color:var(--star);padding:24px;border-radius:16px}
-dialog::backdrop{background:rgba(2,5,16,.7);backdrop-filter:blur(6px)}dialog[open]{animation:rise .4s both}
-.tabs{display:flex;gap:6px;margin-bottom:14px}.err{color:#ff8a9a;font-size:13px;min-height:20px}
-#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#12297a;border:1px solid #6f93ff;padding:10px 20px;border-radius:999px;opacity:0;transition:.4s;z-index:200;pointer-events:none}#toast.on{opacity:1}
-@media(max-width:780px){header{padding:8px 12px}.brand b{display:none}nav{position:fixed;bottom:0;left:0;right:0;margin:0;justify-content:space-around;background:var(--glass);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px;z-index:20}nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px}.tools{margin-left:auto}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-body::before{background:radial-gradient(ellipse 60% 40% at 20% 0%,rgba(40,80,200,.4),transparent),radial-gradient(ellipse 50% 40% at 85% 100%,rgba(90,60,200,.25),transparent);animation:aur 18s ease-in-out infinite alternate}
-@keyframes aur{to{filter:hue-rotate(25deg);transform:scale(1.12)}}
-body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(420px at var(--mx,50%) var(--my,30%),rgba(80,130,255,.13),transparent)}
-#prog{position:fixed;top:0;left:0;right:0;height:2px;z-index:60;background:linear-gradient(90deg,#3b66e0,#cfe0ff);transform:scaleX(0);transform-origin:0 0}
-#net{position:fixed;top:0;left:0;right:0;z-index:70;background:#7a1c2e;text-align:center;padding:6px;font-size:13px}
-.plate{transform:perspective(700px) rotateX(var(--rx,0)) rotateY(var(--ry,0));transition:transform .25s,filter .3s}
-a.plate:hover{transform:perspective(700px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) translateY(-4px)}
-h2{display:flex;align-items:center;gap:14px}h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
-.hero .emb::after{content:"";position:absolute;inset:-30%;background:radial-gradient(circle,rgba(70,120,255,.3),transparent 65%);z-index:-1;animation:glow 4s ease-in-out infinite}
-@keyframes glow{50%{opacity:.45;transform:scale(1.1)}}
-footer{max-width:1080px;margin:0 auto;padding:26px 20px 120px;display:flex;gap:14px;align-items:center;color:var(--mute);border-top:1px solid var(--line);font-size:13px}footer img{height:40px}footer a{color:var(--star)}
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Mrs+Saint+Delafield&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="bg"></canvas>
+<canvas id="bg" aria-hidden="true"></canvas>
+<canvas id="comet" aria-hidden="true"></canvas>
+
 <div id="intro">
- <div id="iA"><div class="emb"><i class="ring"></i><img src="logo-dark.png" alt=""></div><h1 id="wm"></h1><p class="tag">Official Organization Platform ~ Knowledge • Education • Community</p><button class="btn pri snd" id="goBtn"></button><br><button class="lnk" id="skipBtn"></button></div>
- <div id="iB" hidden><div class="emb sm"><i class="ring"></i><img src="logo-dark.png" alt=""></div><p id="msg"></p><div class="barw"><b id="bar"></b></div><span id="pct">0</span>%</div>
+  <div id="iA">
+    <div class="emb"><i class="ring"></i><img src="logo-dark.png" alt=""></div>
+    <h1 id="wm"></h1>
+    <p class="tag">Official Organization Platform ~ Knowledge • Education • Community</p>
+    <button class="btn pri" id="goBtn"></button><br>
+    <button class="lnk" id="skipBtn"></button>
+  </div>
+  <div id="iB" hidden>
+    <div class="emb sm"><i class="ring"></i><img src="logo-dark.png" alt=""></div>
+    <p id="msg"></p>
+    <div class="barw"><b id="bar"></b></div>
+    <span id="pct">0</span>%
+  </div>
 </div>
-<div id="prog"></div><div id="net" hidden></div><header id="hd"></header>
-<main id="view"></main><footer id="ft"></footer>
-<dialog id="dlg"></dialog><div id="toast"></div>
+
+<div id="prog"></div>
+<div id="xp" aria-hidden="true"></div>
+<div id="net" hidden></div>
+
+<header id="top"></header>
+<div id="scrim"></div>
+<aside id="drawer" aria-label="menu"></aside>
+
+<main id="view"></main>
+<footer id="ft"></footer>
+<nav id="dock" aria-label="quick actions"></nav>
+
+<dialog id="dlg"></dialog>
+<dialog id="cmd" aria-label="command palette"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="badge" role="status" aria-live="polite"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>
-/* ===== CONFIG: paste your Supabase anon (public) key ===== */
-const CFG={URL:'https://tdygzzlhhoutzxctbscf.supabase.co',KEY:'sb_publishable_KijdNxL3RZ-gT5x-pLh2wQ_A05xVdVC'};
-const sb=CFG.KEY.startsWith('PASTE')?null:supabase.createClient(CFG.URL,CFG.KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false},realtime:{params:{eventsPerSecond:10}}});
-const $=s=>document.querySelector(s),v=id=>($('#'+id)?.value||'').trim();
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ls=(k,x)=>{try{return x===undefined?localStorage.getItem(k):localStorage.setItem(k,x)}catch(e){}};
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let lang=ls('le_lang')||'th',S={cfg:{},prof:[],news:[],me:null,uid:null,online:0};
-/* ===== i18n (add a language by adding a block; missing keys fall back to English) ===== */
-const T={th:{nav_home:'หน้าหลัก',nav_info:'ข้อมูล',nav_social:'โซเชียล',nav_projects:'โปรเจค',nav_shop:'สินค้า',login:'เข้าสู่ระบบ',signup:'สมัครสมาชิก',logout:'ออกจากระบบ',enter:'เข้าสู่เว็บไซต์',skip:'ข้ามอินโทร',ld1:'เชื่อมต่อเซิร์ฟเวอร์',ld2:'โหลดการตั้งค่าเว็บไซต์',ld3:'โหลดรายชื่อสมาชิก',ld4:'โหลดข่าวสาร',ld5:'พร้อมแล้ว',online:'ออนไลน์',mem_l:'สมาชิก',exec:'ผู้บริหาร',staff:'Staff Members',member:'สมาชิก',news:'ข่าวสาร',no_news:'ยังไม่มีข่าวสาร',post:'ประกาศข่าว',title:'หัวข้อ',body:'รายละเอียด',publish:'เผยแพร่',fill:'กรอกข้อมูลให้ครบ (รหัสผ่านอย่างน้อย 6 ตัว)',mismatch:'รหัสผ่านไม่ตรงกัน',uname:'ชื่อผู้ใช้',uname_taken:'ชื่อผู้ใช้นี้ถูกใช้แล้ว',email_used:'อีเมลนี้สมัครแล้ว กรุณาเข้าสู่ระบบ',welcome:'ยินดีต้อนรับ',check_mail:'สมัครสำเร็จ กรุณายืนยันอีเมลแล้วเข้าสู่ระบบ',dname:'ชื่อที่แสดง',email:'อีเมล',pw:'รหัสผ่าน',pw2:'ยืนยันรหัสผ่าน',bio:'แนะนำตัว',avatar:'ลิงก์รูปโปรไฟล์',save:'บันทึก',saved:'บันทึกแล้ว',admin:'จัดการเว็บไซต์',announce:'ข้อความประกาศบนหน้าแรก',bgurl:'ลิงก์รูปพื้นหลัง',menu_edit:'หน้าต่างเมนู',add:'เพิ่มหน้าต่าง',del:'ลบ',promote:'ตั้งเป็น Staff',demote:'ยกเลิก Staff',shop_empty:'ยังไม่มีสินค้า ทีมงานจะเพิ่มเร็วๆ นี้',soon:'รายละเอียดจะประกาศเร็วๆ นี้',no_backend:'ยังไม่ได้ใส่ Supabase key ใน index.html',proj_sp:'โปรเจคแอดออนและเซิร์ฟเวอร์ Minecraft Bedrock',wtitle:'ชื่อหน้าต่าง (ไทย)',wtitle_en:'ชื่อหน้าต่าง (English)',people:'รายชื่อ',close:'ปิด'},
-en:{nav_home:'Home',nav_info:'Info',nav_social:'Social',nav_projects:'Projects',nav_shop:'Shop',login:'Log in',signup:'Sign up',logout:'Log out',enter:'Enter the site',skip:'Skip intro',ld1:'Connecting to server',ld2:'Loading site settings',ld3:'Loading members',ld4:'Loading news',ld5:'Ready',online:'online',mem_l:'members',exec:'Executive',staff:'Staff Members',member:'Member',news:'News',no_news:'No news yet',post:'Post news',title:'Title',body:'Details',publish:'Publish',fill:'Fill in every field (password: 6+ characters)',mismatch:'Passwords do not match',uname:'Username',uname_taken:'This username is taken',email_used:'This email is already registered. Please log in.',welcome:'Welcome',check_mail:'Signed up. Confirm your email, then log in.',dname:'Display name',email:'Email',pw:'Password',pw2:'Confirm password',bio:'Bio',avatar:'Avatar image URL',save:'Save',saved:'Saved',admin:'Site control',announce:'Homepage announcement',bgurl:'Background image URL',menu_edit:'Menu windows',add:'Add window',del:'Delete',promote:'Make Staff',demote:'Remove Staff',shop_empty:'No products yet. The team will add some soon.',soon:'Details coming soon',no_backend:'Add your Supabase key in index.html',proj_sp:'Minecraft Bedrock addon and server project',wtitle:'Window title (Thai)',wtitle_en:'Window title (English)',people:'People',close:'Close'},
-ja:{nav_home:'ホーム',nav_info:'情報',nav_social:'SNS',nav_projects:'プロジェクト',nav_shop:'ショップ',login:'ログイン',signup:'新規登録',enter:'サイトに入る',skip:'スキップ'},
-zh:{nav_home:'首页',nav_info:'信息',nav_social:'社交',nav_projects:'项目',nav_shop:'商店',login:'登录',signup:'注册',enter:'进入网站',skip:'跳过'}};
-const t=k=>T[lang]?.[k]??T.en[k]??T.th[k]??k;
-/* ===== sound: synthesized, no audio files ===== */
-let AC,mute=ls('le_mute')==='1';
-function tone(f,d=.12,ty='sine',vol=.05,s=0,e=f){if(mute)return;try{AC=AC||new(window.AudioContext||webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+s;o.type=ty;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(e,n+d);g.gain.setValueAtTime(vol,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+d)}catch(x){}}
-const SFX={hover:()=>tone(1500,.04,'sine',.015),click:()=>tone(700,.08,'triangle',.05,0,1100),open:()=>{tone(260,.5,'sawtooth',.025,0,1400);tone(880,.3,'sine',.04,.2,1760)},ok:()=>[660,880,1320].forEach((f,i)=>tone(f,.16,'sine',.05,i*.08)),err:()=>tone(220,.25,'square',.04,0,110),page:()=>tone(500,.18,'sine',.04,0,1000)};
-/* ===== animated line icons (stroke draws on hover) ===== */
-const P={home:'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6',info:'M4 4h16v16H4zM8 9h8M8 13h8M8 17h5',share:'M18 8a3 3 0 100-6 3 3 0 000 6zM6 15a3 3 0 100-6 3 3 0 000 6zM18 22a3 3 0 100-6 3 3 0 000 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',project:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',bag:'M5 8h14l-1 13H6zM9 8V6a3 3 0 016 0v2',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',crown:'M3 8l4 4 5-7 5 7 4-4-2 12H5z',plus:'M12 5v14M5 12h14',trash:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',sound:'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11',mute:'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6',gear:'M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',star:'M12 2c.6 5 2.4 8.4 10 10-7.6 1.6-9.4 5-10 10-.6-5-2.4-8.4-10-10 7.6-1.6 9.4-5 10-10z',play:'M3 6h18v12H3zM10 9l5 3-5 3z',chat:'M4 5h16v11H9l-5 4z',note:'M9 18V5l11-2v13M6 21a3 3 0 100-6 3 3 0 000 6zM17 19a3 3 0 100-6 3 3 0 000 6z',cam:'M3 8h4l2-3h6l2 3h4v12H3zM12 17a4 4 0 100-8 4 4 0 000 8z',pad:'M6 8h12a4 4 0 014 4v3a2 2 0 01-3 1.5L16 15H8l-3 1.5A2 2 0 012 15v-3a4 4 0 014-4zM8 11v2M7 12h2'};
-const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="${P[n]||P.star}"/></svg>`;
-/* ===== starfield ===== */
-(()=>{const c=$('#bg'),x=c.getContext('2d'),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;let w,h,st,mx=0;const rs=()=>{w=c.width=innerWidth;h=c.height=innerHeight;st=Array.from({length:Math.min(150,w*h/9000|0)},()=>({x:Math.random()*w,y:Math.random()*h,z:Math.random()+.2,t:Math.random()*6}))};addEventListener('resize',rs);rs();addEventListener('pointermove',e=>mx=e.clientX/w-.5);(function f(){x.clearRect(0,0,w,h);for(const s of st){if(!RM){s.y=(s.y+s.z*.12)%h;s.t+=.02}x.fillStyle=`rgba(190,215,255,${.35+.35*Math.sin(s.t)})`;x.fillRect((s.x+mx*s.z*30+w)%w,s.y,s.z*1.6,s.z*1.6)}requestAnimationFrame(f)})()})();
-/* ===== data ===== */
-async function _load(step){
- if(!sb)return;const q=async(p,k)=>{const r=await p;if(r.error)throw r.error;step&&step(k);return r.data||[]};
- const[c,p,n]=await Promise.all([q(sb.from('site_config').select('*'),2),q(sb.from('profiles').select('*').order('created_at'),3),q(sb.from('news').select('*').order('created_at',{ascending:false}).limit(30),4)]);
- S.cfg=Object.fromEntries(c.map(r=>[r.key,r.value]));S.prof=p;S.news=n;
- const{data}=await sb.auth.getSession();S.uid=data.session?.user.id||null;S.me=p.find(x=>x.id===S.uid)||null;
-}
-/* --- hardening + stability --- */
-const safeUrl=u=>{try{const x=new URL(u);return x.protocol==='https:'?x.href.replace(/['"()\\\s]/g,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0')):''}catch(e){return ''}};
-const G={};const gate=(k,max=5,ms=60000)=>{const n=Date.now();G[k]=(G[k]||[]).filter(x=>n-x<ms);if(G[k].length>=max)return false;G[k].push(n);return true};
-let rt,poll=0,lastLoad=0;const refresh=()=>{clearTimeout(rt);rt=setTimeout(async()=>{await load();render()},250)};
-Object.assign(T.th,{wait:'ลองใหม่เร็วเกินไป รอสักครู่',ban:'แบน',unban:'ปลดแบน',audit:'บันทึกการแก้ไข',stale:'เชื่อมต่อไม่ได้ กำลังแสดงข้อมูลล่าสุดที่บันทึกไว้',glitch:'เกิดข้อผิดพลาดชั่วคราว ระบบทำงานต่อได้',offline:'ออฟไลน์ ข้อมูลจะอัปเดตเมื่อกลับมาออนไลน์',fill:'กรอกให้ครบและถูกต้อง (ชื่อผู้ใช้ 3-20 ตัว a-z 0-9 _ . / รหัสผ่าน 8 ตัวขึ้นไป)'});
-Object.assign(T.en,{wait:'Too many tries. Wait a moment.',ban:'Ban',unban:'Unban',audit:'Audit log',stale:'Cannot connect. Showing the last saved data.',glitch:'A temporary error occurred. The site keeps running.',offline:'Offline. Data updates when you reconnect.',fill:'Fill in every field correctly (username 3-20 of a-z 0-9 _ . / password 8+ characters)'});
-async function load(step){if(!sb)return;for(let i=0;i<3;i++){try{await _load(step);lastLoad=Date.now();ls('le_cache',JSON.stringify({c:S.cfg,p:S.prof,n:S.news}));return}catch(e){await sleep(500*2**i)}}try{const c=JSON.parse(ls('le_cache'));S.cfg=c.c;S.prof=c.p;S.news=c.n}catch(e){}toast(t('stale'))}
-async function ban(id,b){const{error}=await sb.from('profiles').update({banned:b}).eq('id',id);if(error)return fail(error.message);await load();adminDlg()}
-async function auditLoad(){const{data}=await sb.from('audit_log').select('*').order('id',{ascending:false}).limit(12);const e=$('#aud');if(e)e.innerHTML=(data||[]).map(a=>`<div>${new Date(a.at).toLocaleString(lang)} · ${esc(a.tbl)} ${esc(a.op)}</div>`).join('')||'-'}
-const isCeo=()=>S.me?.role==='ceo',isStaff=()=>['ceo','staff'].includes(S.me?.role);
-const CORE=[{id:'home',i:'home'},{id:'info',i:'info'},{id:'social',i:'share'},{id:'projects',i:'project'},{id:'shop',i:'bag'}];
-const menu=()=>S.cfg.menu||CORE,isCore=id=>CORE.some(m=>m.id===id);
-const label=m=>isCore(m.id)?t('nav_'+m.id):(m[lang]||m.en||m.th||m.id);
-const roleTxt=r=>r==='ceo'?'ᴇxᴇᴄᴜᴛɪᴠᴇ ᴘʀᴇꜱɪᴅᴇɴᴛ':r==='staff'?t('staff'):t('member');
-const avatar=p=>`<span class="av" style="${safeUrl(p.avatar_url)?`background-image:url('${safeUrl(p.avatar_url)}')`:''}">${safeUrl(p.avatar_url)?'':esc((p.display_name||'?')[0])}</span>`;
-const route=()=>location.hash.slice(1)||'home';
-/* ===== views ===== */
-const liveTxt=()=>`<i class="dot"></i>${Math.max(S.online,1)} ${t('online')} · ${S.prof.length} ${t('mem_l')}`;
-function newsHtml(){return S.news.length?S.news.map(n=>`<div class="plate nw" style="margin-bottom:14px"><div class="row"><div style="flex:1"><h3>${esc(n.title)}</h3><time>${esc(n.author_name||'')} · ${new Date(n.created_at).toLocaleString(lang)}</time></div>${isCeo()?`<button class="btn sm snd" onclick="delNews(${n.id})">${ic('trash')}</button>`:''}</div><p>${esc(n.body)}</p></div>`).join(''):`<p style="color:var(--mute)">${t('no_news')}</p>`}
-const V={
-home:()=>`<section class="hero"><div class="emb"><i class="ring"></i><img src="logo-dark.png" alt="LuminaEther"></div><h1 id="wm2" style="font:700 clamp(24px,5vw,40px) Cinzel,serif;letter-spacing:.14em;color:#fff">LUMINAETHER OFFICIAL</h1><p class="tag" style="margin:10px 0 0">Official Organization Platform ~ Knowledge • Education • Community</p><p class="live" id="live">${liveTxt()}</p><a class="btn pri snd" href="#info">${ic('info')}${t('nav_info')}</a> <a class="btn snd" href="#social">${ic('share')}${t('nav_social')}</a></section>${S.cfg.announce?`<div class="ticker"><span>${esc(S.cfg.announce)}</span></div>`:''}<div class="row"><h2 style="flex:1">${t('news')}</h2>${isStaff()?`<button class="btn sm pri snd" onclick="newsDlg()">${ic('plus')}${t('post')}</button>`:''}</div>${newsHtml()}`,
-info:()=>{const g=r=>S.prof.filter(p=>p.role===r),sec=(h,a)=>a.length?`<h2>${h}</h2><div class="grid">${a.map(p=>`<div class="plate row">${avatar(p)}<div><b>${esc(p.display_name)}</b><br><span class="role ${p.role}">${roleTxt(p.role)}</span>${p.bio?`<br><small style="color:var(--mute)">${esc(p.bio)}</small>`:''}</div></div>`).join('')}</div>`:'';return sec(t('exec'),g('ceo'))+sec(t('staff'),g('staff'))+sec(`${t('member')} (${g('member').length})`,g('member'))||`<p>${t('no_news')}</p>`},
-social:()=>`<h2>${t('nav_social')}</h2><div class="grid">${[['YouTube','play','https://youtube.com/@luminaetherofficial'],['Facebook','chat','https://www.facebook.com/share/1ELhH6bZ2u/'],['TikTok','note','https://www.tiktok.com/@luminaether.offic'],['LINE','chat','https://lin.ee/Pqo4ovr'],['Discord','pad','https://discord.gg/7tWSvdKcRp'],['Instagram','cam','https://www.instagram.com/luminaethercompany']].map(([n,i,u])=>`<a class="plate row snd" href="${u}" target="_blank" rel="noopener">${ic(i)}<b>${n}</b></a>`).join('')}</div>`,
-projects:()=>`<h2>${t('nav_projects')}</h2><div class="grid"><div class="plate"><h3>Samphatsara</h3><p>${t('proj_sp')}</p></div><div class="plate"><h3>NATIONSFORUM</h3><p style="color:var(--mute)">${t('soon')}</p></div></div>`,
-shop:()=>`<h2>${t('nav_shop')}</h2><div class="plate"><p style="color:var(--mute)">${t('shop_empty')}</p></div>`};
-function render(anim){
- const id=route(),m=menu().find(x=>x.id===id)||menu()[0]||CORE[0];
- $('#hd').innerHTML=`<a class="brand snd" href="#home"><img src="logo-dark.png" alt=""><b>LUMINAETHER</b></a><nav>${menu().map(x=>`<a class="snd ${x.id===m.id?'on':''}" href="#${esc(x.id)}">${ic(x.i||'star')}<span>${esc(label(x))}</span></a>`).join('')}</nav><div class="tools"><select id="lg" aria-label="language">${['th','en','ja','zh'].map(l=>`<option value="${l}" ${l===lang?'selected':''}>${l.toUpperCase()}</option>`).join('')}</select><button class="btn sm snd" id="mt" aria-label="sound">${ic(mute?'mute':'sound')}</button>${isCeo()?`<button class="btn sm snd" onclick="adminDlg()" aria-label="admin">${ic('gear')}</button>`:''}${S.me?`<button class="btn sm snd chip" onclick="profDlg()">${avatar(S.me)}<span>${esc(S.me.display_name)}</span></button>`:`<button class="btn pri sm snd" onclick="authDlg('login')">${ic('user')}${t('login')}</button>`}</div>`;
- $('#lg').onchange=e=>{lang=e.target.value;ls('le_lang',lang);render()};
- $('#mt').onclick=()=>{mute=!mute;ls('le_mute',mute?'1':'0');render();SFX.click()};
- const bg=S.cfg.bg;document.body.style.backgroundImage=safeUrl(bg)?`url('${safeUrl(bg)}')`:'none';
- const el=$('#view');el.innerHTML=(V[m.id]||(()=>`<h2>${esc(label(m))}</h2><div class="plate"><p style="white-space:pre-wrap">${esc(m.body||'')}</p></div>`))();
- $('#ft').innerHTML=`<img src="logo-dark.png" alt=""><div><b>LuminaEther Official</b><br><a href="mailto:luminaethercompany@gmail.com">luminaethercompany@gmail.com</a></div>`;
- if(anim){el.classList.remove('in');void el.offsetWidth;el.classList.add('in');SFX.page()}
-}
-/* ===== dialogs ===== */
-const dlg=$('#dlg');const show=h=>{dlg.innerHTML=h+`<p class="err" id="err"></p>`;if(!dlg.open)dlg.showModal();SFX.open()};
-const fail=m=>{const e=$('#err');if(e)e.textContent=m;SFX.err()};
-const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)};
-const field=(id,l,ty='text',val='')=>`<label for="${id}">${l}</label><input id="${id}" type="${ty}" value="${esc(val)}">`;
-function authDlg(mode){show(`<div class="tabs"><button class="btn sm ${mode=='login'?'pri':''} snd" onclick="authDlg('login')">${t('login')}</button><button class="btn sm ${mode=='signup'?'pri':''} snd" onclick="authDlg('signup')">${t('signup')}</button></div>${mode=='signup'?`<input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">`+field('dn',t('dname'))+field('un',t('uname')):''}${field('e',t('email'),'email')}${field('p',t('pw'),'password')}${mode=='signup'?field('pc',t('pw2'),'password'):''}<button class="btn pri snd" onclick="${mode}()">${t(mode)}</button>`)}
-async function login(){if(!sb)return fail(t('no_backend'));if(!gate('auth'))return fail(t('wait'));const{error}=await sb.auth.signInWithPassword({email:v('e'),password:v('p')});if(error)return fail(error.message);dlg.close();await load();render();SFX.ok();toast(t('welcome'))}
-async function signup(){
- if(!sb)return fail(t('no_backend'));const dn=v('dn'),un=v('un'),em=v('e'),pw=$('#p').value;
- if($('#hp').value)return;if(!gate('auth'))return fail(t('wait'));if(!dn||dn.length>40||!/^[\w.]{3,20}$/.test(un)||!em||pw.length<8)return fail(t('fill'));if(pw!==$('#pc').value)return fail(t('mismatch'));
- if(S.prof.some(p=>p.username?.toLowerCase()===un.toLowerCase()))return fail(t('uname_taken'));
- const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{username:un,display_name:dn}}});
- if((error&&/regist|exist/i.test(error.message))||(data?.user&&!data.user.identities?.length)){authDlg('login');return fail(t('email_used'))}
- if(error)return fail(error.message);
- if(data.session){dlg.close();await load();render();SFX.ok();toast(t('welcome'))}else{dlg.close();SFX.ok();toast(t('check_mail'))}
-}
-function profDlg(){const m=S.me;show(`<div class="row">${avatar(m)}<div><b>${esc(m.display_name)}</b><br><span class="role ${m.role}">${roleTxt(m.role)}</span></div></div><br>${field('dn',t('dname'),'text',m.display_name)}${field('av',t('avatar'),'url',m.avatar_url||'')}<label for="bi">${t('bio')}</label><textarea id="bi" rows="3">${esc(m.bio||'')}</textarea><button class="btn pri snd" onclick="saveProf()">${t('save')}</button> <button class="btn snd" onclick="logout()">${t('logout')}</button>`)}
-async function saveProf(){const{error}=await sb.from('profiles').update({display_name:v('dn'),avatar_url:safeUrl(v('av'))||null,bio:v('bi')||null}).eq('id',S.uid);if(error)return fail(error.message);await load();render();dlg.close();SFX.ok();toast(t('saved'))}
-async function logout(){await sb.auth.signOut();dlg.close();await load();render();SFX.click()}
-function newsDlg(){show(field('nt',t('title'))+`<label for="nb">${t('body')}</label><textarea id="nb" rows="5"></textarea><button class="btn pri snd" onclick="postNews()">${t('publish')}</button>`)}
-async function postNews(){if(!v('nt')||v('nt').length>120||v('nb').length>2000)return fail(t('fill'));if(!gate('news'))return fail(t('wait'));const{error}=await sb.from('news').insert({title:v('nt'),body:v('nb'),author:S.uid,author_name:S.me.display_name});if(error)return fail(error.message);dlg.close();await load();render();SFX.ok()}
-async function delNews(id){await sb.from('news').delete().eq('id',id);await load();render()}
-const cfgSet=async(k,val)=>{const{error}=await sb.from('site_config').upsert({key:k,value:val,updated_at:new Date().toISOString()});if(error)return fail(error.message);await load();render();SFX.ok();toast(t('saved'))};
-function adminDlg(){setTimeout(auditLoad,0);show(`<h3>${t('admin')}</h3>${field('an',t('announce'),'text',S.cfg.announce||'')}<button class="btn sm pri snd" onclick="cfgSet('announce',v('an'))">${t('save')}</button>${field('bu',t('bgurl'),'url',S.cfg.bg||'')}<button class="btn sm pri snd" onclick="cfgSet('bg',safeUrl(v('bu')))">${t('save')}</button><h3 style="margin-top:18px">${t('menu_edit')}</h3>${menu().map(m=>`<div class="row" style="margin:6px 0"><span style="flex:1">${ic(m.i||'star')} ${esc(label(m))}</span><button class="btn sm snd" onclick="menuDel('${esc(m.id)}')">${ic('trash')}</button></div>`).join('')}${field('wt',t('wtitle'))}${field('we',t('wtitle_en'))}<label for="wb">${t('body')}</label><textarea id="wb" rows="3"></textarea><button class="btn sm pri snd" onclick="menuAdd()">${ic('plus')}${t('add')}</button><h3 style="margin-top:18px">${t('people')}</h3>${S.prof.filter(p=>p.role!=='ceo').map(p=>`<div class="row" style="margin:6px 0">${avatar(p)}<span style="flex:1">${esc(p.display_name)}</span><button class="btn sm snd" onclick="setRole('${p.id}','${p.role==='staff'?'member':'staff'}')">${p.role==='staff'?t('demote'):t('promote')}</button><button class="btn sm snd" onclick="ban('${p.id}',${!p.banned})">${p.banned?t('unban'):t('ban')}</button></div>`).join('')}<h3 style="margin-top:18px">${t('audit')}</h3><div id="aud" style="font-size:12px;color:var(--mute)"></div><br><button class="btn snd" onclick="dlg.close()">${t('close')}</button>`)}
-const menuDel=id=>cfgSet('menu',menu().filter(m=>m.id!==id)).then(adminDlg);
-const menuAdd=()=>{if(!v('wt')&&!v('we'))return fail(t('fill'));cfgSet('menu',[...menu(),{id:'w'+Date.now().toString(36),i:'star',th:v('wt'),en:v('we')||v('wt'),body:v('wb')}]).then(adminDlg)};
-async function setRole(id,role){const{error}=await sb.from('profiles').update({role}).eq('id',id);if(error)return fail(error.message);await load();adminDlg()}
-/* ===== boot: intro -> loading screen -> site ===== */
-$('#wm').innerHTML=[...'LUMINAETHER'].map((c,i)=>`<span style="animation-delay:${.5+i*.07}s">${c}</span>`).join('')+'<small>OFFICIAL</small>';
-$('#goBtn').innerHTML=ic('star')+t('enter');$('#skipBtn').textContent=t('skip');
-let started=0;
-async function boot(fast){
- if(started++)return;SFX.open();$('#iA').hidden=true;$('#iB').hidden=false;
- const set=(p,m)=>{$('#bar').style.width=p+'%';$('#pct').textContent=p;if(m)$('#msg').textContent=t(m)};
- set(10,'ld1');let n=1;await load(k=>set(10+k*22,'ld'+k));
- if(!fast){for(const[p,m]of[[82,'ld4'],[100,'ld5']]){await sleep(600);set(p,m)}await sleep(500)}
- SFX.ok();render(true);$('#intro').classList.add('out');setTimeout(()=>$('#intro').remove(),1000);
- if(!sb){toast(t('no_backend'));return}
- sb.channel('db').on('postgres_changes',{event:'*',schema:'public'},refresh).subscribe(x=>{if(/ERROR|TIMED|CLOSED/.test(x)&&!poll)poll=setInterval(refresh,30000);if(x==='SUBSCRIBED'&&poll){clearInterval(poll);poll=0}});
- const pr=sb.channel('presence',{config:{presence:{key:S.uid||crypto.randomUUID()}}});
- pr.on('presence',{event:'sync'},()=>{S.online=Object.keys(pr.presenceState()).length;const e=$('#live');if(e)e.innerHTML=liveTxt()}).subscribe(s=>{if(s==='SUBSCRIBED')pr.track({t:Date.now()})});
-}
-$('#goBtn').onclick=()=>boot(false);$('#skipBtn').onclick=()=>boot(true);
-addEventListener('hashchange',()=>render(true));
-addEventListener('error',()=>toast(t('glitch')));addEventListener('unhandledrejection',e=>{e.preventDefault();toast(t('glitch'))});
-const net=()=>{const e=$('#net');e.hidden=navigator.onLine;e.textContent=t('offline');if(navigator.onLine&&started)refresh()};addEventListener('online',net);addEventListener('offline',net);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&started&&Date.now()-lastLoad>20000)refresh()});
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-addEventListener('scroll',()=>{const h=document.documentElement;$('#prog').style.transform=`scaleX(${scrollY/Math.max(1,h.scrollHeight-innerHeight)})`},{passive:true});
-if(matchMedia('(pointer:fine)').matches)addEventListener('pointermove',e=>{const r=document.documentElement.style;r.setProperty('--mx',e.clientX+'px');r.setProperty('--my',e.clientY+'px');const p=e.target.closest?.('.plate');if(p){const b=p.getBoundingClientRect();p.style.setProperty('--ry',((e.clientX-b.left)/b.width-.5)*6+'deg');p.style.setProperty('--rx',(.5-(e.clientY-b.top)/b.height)*6+'deg')}});
-document.addEventListener('pointerout',e=>{const p=e.target.closest?.('.plate');if(p){p.style.setProperty('--rx','0deg');p.style.setProperty('--ry','0deg')}});
-document.addEventListener('click',e=>{if(e.target.closest('.snd'))SFX.click()});
-let lastH;document.addEventListener('pointerover',e=>{const s=e.target.closest('.snd');if(s&&s!==lastH){lastH=s;SFX.hover()}});
-</script>
+<script src="app.js"></script>
+<script src="views.js"></script>
+<script src="fx.js"></script>
+<script src="systems.js"></script>
 </body>
 </html>
