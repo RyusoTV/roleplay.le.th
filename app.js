@@ -225,8 +225,8 @@ window.field = field;
 function authDlg(mode) {
   show(`<div class="dlg-h"><h3>${t(mode)}</h3><button class="btn sm" onclick="dlg.close()">${t('close')}</button></div>
     <div class="tabs"><button class="btn sm ${mode == 'login' ? 'pri' : ''}" onclick="authDlg('login')">${t('login')}</button><button class="btn sm ${mode == 'signup' ? 'pri' : ''}" onclick="authDlg('signup')">${t('signup')}</button></div>
-    ${mode == 'signup' ? `<input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">` + field('dn', t('dname')) + field('un', t('uname')) + `<small class="muted">ชื่อผู้ใช้: ตัวอักษรอังกฤษ ตัวเลข _ . ยาว 3-20 ตัว</small>` : ''}
-    ${field('e', t('email'), 'email')}${field('p', t('pw'), 'password')}${mode == 'signup' ? field('pc', t('pw2'), 'password') + `<small class="muted">รหัสผ่านอย่างน้อย 8 ตัวอักษร</small>` : ''}
+    ${mode == 'signup' ? `<input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">` + field('dn', t('dname')) + field('un', t('uname')) + `<small class="muted">ใส่ชื่ออะไรก็ได้ · ว่างชื่อผู้ใช้ = ใช้ชื่อที่แสดง · อีเมลหนึ่งอันสมัครได้ครั้งเดียว</small>` : ''}
+    ${field('e', t('email'), 'email')}${field('p', t('pw'), 'password')}${mode == 'signup' ? field('pc', t('pw2'), 'password')  : ''}
     <button class="btn pri" id="go" onclick="${mode}()">${t(mode)}</button>`);
   const em = $('#e'); if (em) { em.autocomplete = 'email'; em.inputMode = 'email' }
   const pw = $('#p'); if (pw) pw.autocomplete = mode == 'login' ? 'current-password' : 'new-password';
@@ -281,7 +281,6 @@ async function login() {
   if (!sb) return fail(t('no_backend'));
   const em = v('e').toLowerCase(), pw = $('#p')?.value || '';
   if (!em || !pw) return fail(t('fill'));
-  if (!gate('auth', 8)) return fail(t('wait'));
   return withBusy(async () => {
     const { error } = await sb.auth.signInWithPassword({ email: em, password: pw });
     if (error) { if (/not confirmed/i.test(error.message)) return mailDlg(em); return fail(niceErr(error.message)) }
@@ -292,16 +291,12 @@ async function login() {
 async function signup() {
   if (!sb) return fail(t('no_backend'));
   if ($('#hp')?.value) return;
-  const dn = v('dn'), un = v('un'), em = v('e').toLowerCase(), pw = $('#p')?.value || '';
-  if (!dn || dn.length > 40 || !/^[A-Za-z0-9_.]{3,20}$/.test(un) || !/^\S+@\S+\.\S+$/.test(em) || pw.length < 8) return fail(t('fill'));
+  const dn = ($('#dn')?.value || '').trim(), un = ($('#un')?.value || '').trim() || dn, em = v('e').toLowerCase(), pw = $('#p')?.value || '';
+  if (!dn || !em.includes('@') || !pw) return fail(t('fill'));
   if (pw !== $('#pc').value) return fail(t('mismatch'));
-  if (!gate('auth', 8)) return fail(t('wait'));
   return withBusy(async () => {
-    let free = !S.prof.some(p => p.username?.toLowerCase() === un.toLowerCase());
-    try { const r = await sb.rpc('username_available', { u: un }); if (!r.error && typeof r.data === 'boolean') free = r.data } catch (e) {}
-    if (!free) return fail(t('uname_taken'));
-    const { data, error } = await sb.auth.signUp({ email: em, password: pw, options: { data: { username: un, display_name: dn } } });
-    if ((error && /regist|exist/i.test(error.message)) || (!error && data?.user && !data.user.identities?.length)) { authDlg('login'); return fail(t('email_used')) }
+    const { data, error } = await sb.auth.signUp({ email: em, password: pw, options: { data: { username: un.slice(0, 100), display_name: dn.slice(0, 100) } } });
+    if ((error && /regist|exist/i.test(error.message)) || (!error && data?.user && !data.user.identities?.length)) { authDlg('login'); const e = $('#e'); if (e) e.value = em; return fail(t('email_used')) }
     if (error) return fail(niceErr(error.message));
     let session = data.session;
     if (!session) { // some projects return no session even when confirmation is off: try to sign in right away

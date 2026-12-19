@@ -90,7 +90,7 @@
     info: () => `<h1 class="sp-h">ข้อมูล</h1>${arr('sp_info').map(x => `<div class="plate">${safeUrl(x.img) ? `<img src="${safeUrl(x.img)}" alt="" loading="lazy" style="width:100%;border-radius:12px;margin-bottom:10px">` : ''}<h3>${esc(x.title)}</h3><p style="white-space:pre-wrap">${esc(x.body)}</p></div>`).join('') || '<p class="muted">ทีมงานยังไม่ได้ใส่ข้อมูล</p>'}
       <h2 class="sp-h">บันทึกซีซั่น</h2>${SP.seasons.map(s => `<div class="plate"><div class="row"><b style="flex:1">${esc(s.name)}</b><span class="stat ${s.is_open ? 'approved' : 'form'}">${s.is_open ? 'กำลังเปิดรับ' : 'ปิดแล้ว'}</span></div>
         <small class="muted">${dd(s.opened_at)}${s.closed_at ? ' – ' + dd(s.closed_at) : ' – ปัจจุบัน'} · ผู้เล่นที่ผ่านการอนุมัติ ${s.approved} คน · ที่นั่ง ${s.taken}/${s.capacity}</small>
-        <div class="cta" style="margin-top:8px"><button class="btn sm snd" onclick="spRoster(${s.id},'${esc(s.name).replace(/'/g, '')}')">ดูรายชื่อผู้เล่น</button></div></div>`).join('') || '<p class="muted">ยังไม่มีข้อมูลซีซั่น</p>'}`,
+        <div class="cta" style="margin-top:8px"><button class="btn sm snd" onclick="spRoster(${s.id},'${esc(s.name).replace(/'/g, '')}')">ดูรายชื่อผู้เล่น</button>${isStaff() ? `<button class="btn sm snd" onclick="spEditSeason(${s.id})">แก้ไขชื่อ / จำนวนที่รับ</button>` : ''}</div></div>`).join('') || '<p class="muted">ยังไม่มีข้อมูลซีซั่น</p>'}`,
     chars: () => {
       const q = SP.q.trim().toLowerCase();
       const list = SP.chars.filter(c => (c.status !== 'rejected' || c.uid === S.uid || isStaff()) && (!SP.cf || c.country === SP.cf) && (!q || `${c.nickname} ${c.first_name} ${c.last_name} ${c.race || ''}`.toLowerCase().includes(q)));
@@ -178,7 +178,7 @@
   function staffPanel() {
     if (!isStaff()) return '';
     const s = season(), sid = s?.id || SP.seasons[0]?.id, list = SP.apps.filter(a => a.season_id === sid);
-    return `<h2 class="sp-h">ทีมงาน · จัดการซีซั่น</h2><div class="plate"><p>${s ? `ซีซั่นปัจจุบัน: <b>${esc(s.name)}</b> (${s.taken}/${s.capacity})` : 'ตอนนี้ไม่มีซีซั่นที่เปิดรับ'}</p><p class="muted" style="font-size:13px">เมื่อเปิดซีซั่นใหม่ ระบบสมัครจะรีเซ็ตทั้งหมด แต่ตัวละครเก่ายังอยู่ และข้อมูลซีซั่นเก่าจะถูกบันทึกไว้ในหน้าข้อมูล</p>
+    return `<h2 class="sp-h">ทีมงาน · จัดการซีซั่น</h2><div class="plate"><p>${s ? `ซีซั่นปัจจุบัน: <b>${esc(s.name)}</b> (${s.taken}/${s.capacity}) <button class="btn sm snd" onclick="spEditSeason(${s.id})">แก้ไขชื่อ</button>` : 'ตอนนี้ไม่มีซีซั่นที่เปิดรับ'}</p><p class="muted" style="font-size:13px">เมื่อเปิดซีซั่นใหม่ ระบบสมัครจะรีเซ็ตทั้งหมด แต่ตัวละครเก่ายังอยู่ และข้อมูลซีซั่นเก่าจะถูกบันทึกไว้ในหน้าข้อมูล</p>
       <div class="cta" style="margin-top:8px"><button class="btn pri snd" onclick="spSeasonDlg()">${ic('plus')}เปิดรับซีซั่นใหม่</button>${s ? '<button class="btn snd" onclick="spCloseSeason()">ปิดรับสมัคร</button>' : ''}</div></div>
       <h3 style="margin:14px 0 8px">ใบสมัคร ${esc(SP.seasons.find(x => x.id === sid)?.name || '')}</h3>${list.map(a => { const c = charOf(a.uid); return `<div class="plate"><div class="row"><b style="flex:1">${esc(a.name || '')}${c ? ` · ${esc(c.nickname)}` : ' · <small class="muted">ยังไม่มีตัวละคร</small>'}</b><span class="stat ${a.status}">${ST[a.status] || a.status}</span></div><small class="muted">${dt(a.created_at)} · ${Object.keys(a.items || {}).map(k => ILABEL[k] || k).join(', ') || '-'} · ${fmt(a.total)} บาท · ${esc(a.method || '-')}${a.joined ? ' · เข้าดิสแล้ว' : ''}</small>
         <div class="cta">${c ? `<button class="btn sm snd" onclick="spChar(${c.id})">ตัวละคร / รหัสบัตร</button>` : ''}${a.form_proof ? `<button class="btn sm snd" data-p="${esc(a.form_proof)}" onclick="spView(this.dataset.p)">หลักฐานฟอร์ม</button>` : ''}${a.pay_proof ? `<button class="btn sm snd" data-p="${esc(a.pay_proof)}" onclick="spView(this.dataset.p)">สลิป</button>` : ''}${safeUrl(a.gift_link) ? `<a class="btn sm snd" href="${safeUrl(a.gift_link)}" target="_blank" rel="noopener noreferrer">ซองของขวัญ</a>` : ''}
@@ -284,11 +284,20 @@
   window.spStatus = async (id, s) => { const { error } = await sb.from('sp_apply').update({ status: s }).eq('id', id); if (error) return toast(serr(error.message)); await load(); render() };
 
   /* seasons */
-  window.spSeasonDlg = () => show(`<div class="dlg-h"><h3>เปิดรับซีซั่นใหม่</h3><button class="btn sm" onclick="dlg.close()">${t('close')}</button></div><p class="muted" style="font-size:13px">ซีซั่นปัจจุบัน (ถ้ามี) จะถูกปิด ระบบสมัครรีเซ็ตทั้งหมด ตัวละครเก่ายังอยู่</p>${field('ssn', 'ชื่อซีซั่นใหม่ (เช่น Ss2)')}${field('ssc', 'จำนวนที่รับ', 'number', '50')}<button class="btn pri snd" onclick="spOpenSeason()">เปิดรับสมัคร</button>`);
+  window.spSeasonDlg = () => show(`<div class="dlg-h"><h3>เปิดรับซีซั่นใหม่</h3><button class="btn sm" onclick="dlg.close()">${t('close')}</button></div><p class="muted" style="font-size:13px">ซีซั่นปัจจุบัน (ถ้ามี) จะถูกปิด ระบบสมัครรีเซ็ตทั้งหมด ตัวละครเก่ายังอยู่</p>${field('ssn', 'ชื่อซีซั่นใหม่ (ตั้งชื่ออะไรก็ได้ เช่น Ss2 หรือ Samphatsara The Movies)')}${field('ssc', 'จำนวนที่รับ', 'number', '50')}<button class="btn pri snd" onclick="spOpenSeason()">เปิดรับสมัคร</button>`);
   window.spOpenSeason = async () => {
-    const n = v('ssn'), c = parseInt(v('ssc'), 10) || 50; if (!n || n.length > 40) return fail('ใส่ชื่อซีซั่น');
+    const n = v('ssn'), c = parseInt(v('ssc'), 10) || 50; if (!n || n.length > 100) return fail('ใส่ชื่อซีซั่น (ไม่เกิน 100 ตัวอักษร)');
     const { error } = await sb.rpc('sp_open_season', { p_name: n, p_cap: c }); if (error) return fail(serr(error.message));
     dlg.close(); await load(); render(true); SFX.ok(); toast('เปิดรับ ' + n + ' แล้ว');
+  };
+  window.spEditSeason = id => {
+    const s = SP.seasons.find(x => x.id === id); if (!s) return;
+    show(`<div class="dlg-h"><h3>แก้ไขซีซั่น</h3><button class="btn sm" onclick="dlg.close()">${t('close')}</button></div>${field('ssn', 'ชื่อซีซั่น', 'text', s.name)}${field('ssc', 'จำนวนที่รับ', 'number', s.capacity)}<button class="btn pri snd" onclick="spSaveSeason(${id})">บันทึก</button>`);
+  };
+  window.spSaveSeason = async id => {
+    const n = v('ssn'), c = parseInt(v('ssc'), 10) || 50; if (!n || n.length > 100) return fail('ใส่ชื่อซีซั่น (ไม่เกิน 100 ตัวอักษร)');
+    const { error } = await sb.rpc('sp_edit_season', { p_id: id, p_name: n, p_cap: c }); if (error) return fail(serr(error.message));
+    dlg.close(); await load(); render(true); SFX.ok(); toast('บันทึกแล้ว');
   };
   window.spCloseSeason = async () => { if (!confirm('ปิดรับสมัครซีซั่นนี้?')) return; const { error } = await sb.rpc('sp_close_season'); if (error) return toast(serr(error.message)); await load(); render() };
   window.spRoster = async (id, name) => {
