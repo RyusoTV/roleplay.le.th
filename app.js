@@ -29,8 +29,8 @@ const T = {
     ban: 'แบน', unban: 'ปลดแบน', promote: 'ตั้งเป็น Staff', demote: 'ยกเลิก Staff', audit: 'บันทึกการแก้ไข',
     backstage: 'หลังบ้าน', edit_site: 'แก้ไขเว็บไซต์', shop_empty: 'ยังไม่มีสินค้า ทีมงานจะเพิ่มเร็วๆ นี้', soon: 'เร็วๆ นี้',
     hero_btn1: 'ดูข้อมูลของฉัน', hero_btn2: 'ติดต่อฉัน', journey: 'เส้นทาง', contact_t: 'ติดต่อ', follow: 'ติดตามผลงาน',
-    close_t: 'ปิดเมนู', cmd_hint: 'พิมพ์เพื่อค้นหาหน้า หรือคำสั่ง...', chapter: 'ตอนที่' },
-  en: { home: 'Home', info: 'About', works: 'Projects', shop: 'Shop', social: 'Social', samphatsara: 'Samphatsara', account: 'Account', login: 'Log in', signup: 'Sign up', logout: 'Log out', enter: 'Enter the site', skip: 'Skip intro', dname: 'Display name', email: 'Email', pw: 'Password', pw2: 'Confirm password', save: 'Save', member: 'Member', staff: 'Staff Members', exec: 'Executive', news: 'Latest chapters', no_news: 'No news yet', online: 'online', mem_l: 'members', hero_btn1: 'View my info', hero_btn2: 'Contact me', cmd_hint: 'Type to find a page or command...', chapter: 'Chapter', journey: 'Journey', contact_t: 'Contact', follow: 'Follow the works', fill: 'Fill in every field correctly', no_backend: 'Add your Supabase key in app.js' }
+    close_t: 'ปิดเมนู', menu: 'เมนู', cmd_hint: 'พิมพ์เพื่อค้นหาหน้า หรือคำสั่ง...', chapter: 'ตอนที่' },
+  en: { menu: 'Menu', home: 'Home', info: 'About', works: 'Projects', shop: 'Shop', social: 'Social', samphatsara: 'Samphatsara', account: 'Account', login: 'Log in', signup: 'Sign up', logout: 'Log out', enter: 'Enter the site', skip: 'Skip intro', dname: 'Display name', email: 'Email', pw: 'Password', pw2: 'Confirm password', save: 'Save', member: 'Member', staff: 'Staff Members', exec: 'Executive', news: 'Latest chapters', no_news: 'No news yet', online: 'online', mem_l: 'members', hero_btn1: 'View my info', hero_btn2: 'Contact me', cmd_hint: 'Type to find a page or command...', chapter: 'Chapter', journey: 'Journey', contact_t: 'Contact', follow: 'Follow the works', fill: 'Fill in every field correctly', no_backend: 'Add your Supabase key in app.js' }
 };
 window.T = T;
 const t = k => T[lang]?.[k] ?? T.en[k] ?? T.th[k] ?? k;
@@ -149,12 +149,16 @@ function renderShell(activeId) {
       <select id="lg" aria-label="language">${['th', 'en'].map(l => `<option value="${l}" ${l === lang ? 'selected' : ''}>${l.toUpperCase()}</option>`).join('')}</select>
       <button class="btn ico ghost snd" id="mt" aria-label="sound">${ic(mute ? 'mute' : 'sound')}</button>
       <button class="btn ico ghost snd" id="cmdBtn" aria-label="command palette">${ic('cmd')}</button>
-      ${S.me ? `<button class="btn sm snd chip" id="acct" aria-label="account">${avatar(S.me)}<span>${esc(S.me.display_name)}</span></button>` : `<button class="btn sm pri snd" id="acct">${ic('user')}${t('login')}</button>`}
-      <button class="burger" id="burger" aria-label="${esc(t('close_t'))}" aria-expanded="false"><div><span></span><span></span><span></span></div></button>
+      ${S.me ? `<button class="btn sm snd chip" id="acct" aria-label="${esc(S.me.display_name)}">${avatar(S.me)}<span class="nm">${esc(S.me.display_name)}</span></button>` : `<button class="btn sm pri snd" id="acct" aria-label="${esc(t('login'))}">${ic('user')}<span class="lbl">${t('login')}</span></button>`}
+      <button class="burger" id="burger" aria-label="${esc(t('menu'))}" aria-expanded="false"><div><span></span><span></span><span></span></div></button>
     </div>`;
   $('#drawer').innerHTML = `<nav aria-label="main">${menu().map(m => window.drawerItem(m, cur)).join('')}</nav>
-    <div class="extra">${S.me ? `${esc(S.me.display_name)} · ${roleTxt(S.me.role)}` : t('login')}</div>`;
+    <div class="extra">${S.me ? `${esc(S.me.display_name)} · ${roleTxt(S.me.role)}` : t('login')}</div>
+    <div class="drawer-staff">${isStaff() ? `<button class="btn sm snd" data-act="back">${ic('gear')}${t('backstage')}</button><button class="btn sm pri snd" data-act="edit">${ic('palette')}${t('edit_site')}</button>` : `<button class="btn sm snd" data-act="back">${ic('lock')}${t('backstage')}</button>`}</div>`;
   $('#dock').innerHTML = `${isStaff() ? `<button class="btn sm snd" id="dBack">${ic('gear')}${t('backstage')}</button><button class="btn sm pri snd" id="dEdit">${ic('palette')}${t('edit_site')}</button>` : `<button class="btn sm snd" id="dBack">${ic('lock')}${t('backstage')}</button>`}`;
+  $('#tabbar').innerHTML = [['home', 'home', t('home')], ['info', 'info', t('info')], ['works', 'book', t('works')], ['shop', 'bag', t('shop')]]
+    .map(([id, i, l]) => `<button class="snd ${cur.id === id ? 'on' : ''}" data-tab="${id}" aria-label="${esc(l)}"${cur.id === id ? ' aria-current="page"' : ''}>${ic(i)}<span>${esc(l)}</span></button>`).join('')
+    + `<button class="snd" data-act="menu" aria-label="${esc(t('menu'))}" aria-expanded="false">${ic('layers')}<span>${esc(t('menu'))}</span></button>`;
   $('#lg').onchange = e => { lang = e.target.value; ls('le_lang', lang); render() };
   $('#mt').onclick = () => { mute = !mute; ls('le_mute', mute ? '1' : '0'); $('#mt').innerHTML = ic(mute ? 'mute' : 'sound'); if (!mute) SFX.click() };
   $('#cmdBtn').onclick = () => window.openCmd?.();
@@ -179,6 +183,17 @@ function toggleDrawer(force) {
 }
 window.toggleDrawer = toggleDrawer;
 $('#scrim').onclick = () => toggleDrawer(false);
+$('#tabbar').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.act === 'menu') return toggleDrawer(true);
+  if (b.dataset.tab) location.hash = '#' + b.dataset.tab;
+};
+$('#drawer').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.dataset.act === 'menu') return;
+  toggleDrawer(false);
+  if (b.dataset.act === 'edit') window.backstage?.('tab-settings');
+  else if (isStaff()) window.backstage?.('tab-news'); else authDlg('login');
+});
 addEventListener('keydown', e => { if (e.key === 'Escape') toggleDrawer(false) });
 
 /* ----- render (views live in views.js) ----- */
@@ -323,7 +338,7 @@ async function postNews() {
   if (error) return fail(error.message);
   dlg.close(); await load(); render(); SFX.ok(); window.starfall?.(24);
 }
-async function delNews(id) { await sb.from('news').delete().eq('id', id); await load(); render() }
+async function delNews(id) { const { error } = await sb.from('news').delete().eq('id', id); if (error) return fail(error.message); await load(); render() }
 const cfgSet = async (k, val) => {
   const { error } = await sb.from('site_config').upsert({ key: k, value: val, updated_at: new Date().toISOString() });
   if (error) return fail(error.message);

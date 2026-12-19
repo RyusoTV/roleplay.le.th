@@ -19,7 +19,7 @@
   const ST = { form: 'ส่งฟอร์มแล้ว · รอชำระเงิน', pending: 'รอทีมงานตรวจสอบ', approved: 'อนุมัติแล้ว', rejected: 'ไม่อนุมัติ' };
   const CST = { pending: 'รออนุมัติ', approved: 'อนุมัติแล้ว', rejected: 'ไม่ผ่าน' };
   const needLogin = () => `<div class="plate"><p>ต้องเข้าสู่ระบบก่อนจึงจะใช้งานส่วนนี้ได้</p><br><button class="btn pri snd" onclick="authDlg('login')">${ic('user')}${t('login')}</button></div>`;
-  const SERR = [[/season full/i, 'ซีซั่นนี้เต็มแล้ว (ครบจำนวนที่รับ) กรุณารอซีซั่นหน้า'], [/registration closed|season closed/i, 'ตอนนี้ยังไม่เปิดรับสมัคร'], [/create character first/i, 'ต้องสร้างตัวละครก่อนชำระเงิน'], [/slow down/i, 'ลองใหม่เร็วเกินไป รอสักครู่'], [/complete payment first/i, 'ต้องชำระเงินก่อน'], [/not allowed/i, 'ไม่ได้รับอนุญาต'], [/staff only/i, 'เฉพาะทีมงาน'], [/row-level security|violates/i, 'ไม่มีสิทธิ์ทำรายการนี้ (ถ้าเพิ่งอัปเดตระบบ ให้รัน supabase-v5-samphatsara.sql)'], [/sp_characters|sp_seasons|schema cache|does not exist/i, 'ฐานข้อมูลยังไม่ได้อัปเดต กรุณารัน supabase-v5-samphatsara.sql']];
+  const SERR = [[/season full/i, 'ซีซั่นนี้เต็มแล้ว (ครบจำนวนที่รับ) กรุณารอซีซั่นหน้า'], [/registration closed|season closed/i, 'ตอนนี้ยังไม่เปิดรับสมัคร'], [/create character first/i, 'ต้องสร้างตัวละครก่อนชำระเงิน'], [/slow down/i, 'ลองใหม่เร็วเกินไป รอสักครู่'], [/complete payment first/i, 'ต้องชำระเงินก่อน'], [/not allowed/i, 'ไม่ได้รับอนุญาต'], [/staff only/i, 'เฉพาะทีมงาน'], [/null value|not-null/i, 'ข้อมูลไม่ครบ กรุณาตรวจสอบทุกช่องแล้วลองใหม่'], [/duplicate key|sp_apply_uid_season/i, 'คุณสมัครซีซั่นนี้ไปแล้ว'], [/check constraint|sp_apply_total_chk|sp_char_chk/i, 'ข้อมูลบางช่องไม่อยู่ในช่วงที่ระบบรับได้ กรุณาตรวจสอบอีกครั้ง'], [/invalid input syntax/i, 'รูปแบบข้อมูลไม่ถูกต้อง (อายุ ส่วนสูง น้ำหนัก ต้องเป็นตัวเลข)'], [/row-level security/i, 'ไม่มีสิทธิ์ทำรายการนี้ (ถ้าเพิ่งอัปเดตระบบ ให้รัน supabase-v7-stability.sql)'], [/sp_characters|sp_seasons|schema cache|does not exist/i, 'ฐานข้อมูลยังไม่ได้อัปเดต กรุณารัน supabase-v5-samphatsara.sql']];
   const serr = m => SERR.find(([r]) => r.test(String(m)))?.[1] || (window.niceErr ? niceErr(m) : String(m));
 
   /* ---------- data: loaded together with the main site data ---------- */
@@ -31,10 +31,10 @@
     [SP.posts, SP.lot, SP.apps, SP.seasons, SP.chars, SP.ids] = await Promise.all([
       g(sb.from('sp_posts').select('*').order('created_at', { ascending: false }).limit(30)),
       g(sb.from('sp_lottery').select('*').order('id', { ascending: false }).limit(20)),
-      S.uid ? g(sb.from('sp_apply').select('*').order('id', { ascending: false }).limit(200)) : [],
+      S.uid ? g(sb.from('sp_apply').select('*').order('id', { ascending: false }).limit(1000)) : [],
       g(sb.rpc('sp_season_stats')),
-      g(sb.from('sp_characters').select('*').order('id', { ascending: true }).limit(500)),
-      S.uid ? g(sb.from('sp_card_ids').select('*').limit(500)) : []
+      g(sb.from('sp_characters').select('*').order('id', { ascending: true }).limit(1000)),
+      S.uid ? g(sb.from('sp_card_ids').select('*').limit(1000)) : []
     ]);
   }
 
@@ -229,11 +229,13 @@
     if (f.size > 12 * 1048576) throw new Error('ไฟล์ใหญ่เกินไป');
     if (!(await sniff(f))) throw new Error('รองรับเฉพาะ PNG, JPG, WEBP');
     let blob = f;
-    try { // shrink to max 900 px so every phone can upload it
+    try { // shrink to max 900 px so every phone can upload it; if shrinking stalls, send the original (checked below)
       const bm = await createImageBitmap(f), k = Math.min(1, 900 / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
       c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
-      blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .86)) || f;
-    } catch (e) { if (f.size > 3 * 1048576) throw new Error('ภาพใหญ่เกิน 3 MB') }
+      const small = await Promise.race([new Promise(r => c.toBlob(r, 'image/jpeg', .86)), sleep(6000).then(() => null)]);
+      if (small) blob = small;
+    } catch (e) { /* fall through to the original file */ }
+    if (blob === f && f.size > 3 * 1048576) throw new Error('ภาพใหญ่เกิน 3 MB');
     const path = `${S.uid}/char-${Date.now()}.jpg`;
     const { error } = await sb.storage.from('sp-char').upload(path, blob, { contentType: blob.type || 'image/jpeg' });
     if (error) throw error; return sb.storage.from('sp-char').getPublicUrl(path).data.publicUrl;
@@ -242,7 +244,7 @@
   window.spPrev = i => { const f = i.files?.[0], e = $('#cfpv'); if (!f || !e) return; e.style.backgroundImage = `url('${URL.createObjectURL(f)}')` };
 
   window.spSendForm = async () => {
-    const f = $('#pf')?.files?.[0]; if (!f) return fail('เลือกรูปหลักฐานก่อน'); lock('b1', true);
+    const f = $('#pf')?.files?.[0]; if (!f) return fail('เลือกรูปหลักฐานก่อน'); if (!myApp() && !season()) return fail('ตอนนี้ยังไม่เปิดรับสมัคร'); lock('b1', true);
     try { const path = await upProof(f, 'form'); const { error } = await sb.from('sp_apply').insert({ form_proof: path, status: 'form' }); if (error) throw error; await load(); location.hash = '#samphatsara/apply/char'; toast('ส่งหลักฐานแล้ว'); SFX.ok() } catch (e) { fail(serr(e.message)) } finally { lock('b1', false) }
   };
   window.spSaveChar = async () => {
@@ -250,16 +252,25 @@
     const row = { first_name: v('cf_first'), last_name: v('cf_last'), nickname: v('cf_nick'), gender: v('cf_gender') || null, age: num('cf_age'), birthday: v('cf_bd') || null, race: v('cf_race') || null, country: v('cf_country'), height_cm: num('cf_h'), weight_kg: num('cf_w'), role: v('cf_role') || null, job: v('cf_job') || null, weapon: v('cf_weapon') || null, power: v('cf_power') || null, history: $('#cf_hist').value.trim() || null };
     if (!row.first_name || !row.last_name || !row.nickname) return fail('กรอกชื่อ นามสกุล และชื่อเล่น');
     if (!COUNTRIES.includes(row.country)) return fail('เลือกประเทศ');
-    for (const k of ['age', 'height_cm', 'weight_kg']) if (row[k] !== null && (!Number.isFinite(row[k]) || row[k] < 0)) return fail('อายุ ส่วนสูง น้ำหนัก ต้องเป็นตัวเลข');
+    if (row.age !== null && (!Number.isInteger(row.age) || row.age < 0 || row.age > 999)) return fail('อายุต้องเป็นจำนวนเต็ม (ปี)');
+    for (const k of ['height_cm', 'weight_kg']) if (row[k] !== null && (!Number.isFinite(row[k]) || row[k] < 0 || row[k] > 9999)) return fail('ส่วนสูง / น้ำหนัก ต้องเป็นตัวเลข');
+    if (row.birthday && !/^\d{4}-\d{2}-\d{2}$/.test(row.birthday)) return fail('วันเกิดไม่ถูกต้อง');
     const f = $('#cf_img')?.files?.[0]; if (!f && !old?.img) return fail('เลือกภาพตัวละครก่อน');
     lock('b2', true);
+    let up = null, saved = false; // up = uploaded image url; removed again if the database save fails
     try {
-      if (f) row.img = await upChar(f);
-      const r = old ? await sb.from('sp_characters').update(row).eq('id', old.id) : await sb.from('sp_characters').insert(row);
+      if (f) { up = await upChar(f); row.img = up }
+      const r = old
+        ? await sb.from('sp_characters').update(row).eq('id', old.id)
+        : await sb.from('sp_characters').insert({ ...row, uid: S.uid }); // owner must be sent explicitly
       if (r.error) throw r.error;
+      saved = true;
       await load(); location.hash = '#samphatsara/apply/char'; render(true); SFX.ok();
       const c = myChar(); if (c && !old) setTimeout(() => window.spCard(c.id), 400); else toast('บันทึกแล้ว');
-    } catch (e) { fail(serr(e.message)) } finally { lock('b2', false) }
+    } catch (e) {
+      if (up && !saved) sb.storage.from('sp-char').remove([up.split('/sp-char/')[1]]).catch(() => {});
+      fail(serr(e.message));
+    } finally { lock('b2', false) }
   };
   window.spSendPay = async () => {
     const a = myApp(); if (!a) return; const pr = PR(), items = {}; let total = 0;

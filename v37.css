@@ -1,0 +1,107 @@
+/* ===== v3.7 · phone layout: comfortable to read, menu always reachable, nothing hidden behind the bars ===== */
+#tabbar{display:none}
+.drawer-staff{display:none}
+body.sp-mode #tabbar{display:none!important}
+
+@media(max-width:860px){
+  :root{--tab-h:66px;--safe-b:env(safe-area-inset-bottom,0px)}
+  body{font-size:16px;line-height:1.75}
+  body::before{animation:none}                 /* the moving background is the heaviest thing on a phone */
+
+  /* top bar: logo · language · sound · account · MENU (the menu must never be pushed off-screen) */
+  #top{z-index:60;padding:10px 12px;gap:8px;background:linear-gradient(180deg,rgba(5,7,15,.94),rgba(5,7,15,.6) 70%,transparent)}
+  .brand{padding:4px}
+  .brand img{height:36px;width:36px}
+  .tools{gap:6px;flex:none}
+  .tools select{height:44px;padding:0 10px;font-size:13px}
+  #cmdBtn,#thm{display:none!important}
+  #mt{width:44px;height:44px}
+  #acct{width:44px;height:44px;min-width:44px;padding:0;justify-content:center}
+  #acct .lbl,.chip .nm{display:none}
+  .chip{padding:0}
+  .burger{width:50px;height:50px;flex:none}
+
+  /* slide-out menu: full width, scrolls, and its own close button is the burger above it */
+  #drawer{padding:84px 24px calc(var(--tab-h) + 28px + var(--safe-b));overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #drawer a{font-size:20px;padding:15px 4px}
+  #drawer .soc-l a{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:12px;font:inherit;transform:none;opacity:1}
+  .drawer-staff{display:flex;flex-wrap:wrap;gap:10px;padding-top:18px;margin-top:14px;border-top:1px solid var(--line)}
+  .drawer-staff .btn{min-height:44px;padding:10px 16px;font-size:14px}
+
+  /* bottom tab bar: always visible on phones, one tap to the four main pages or the full menu */
+  #tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:10px;right:10px;bottom:calc(10px + var(--safe-b));z-index:35;height:var(--tab-h);padding:7px;gap:4px;border-radius:24px;background:var(--glass-strong);border:1px solid rgba(154,208,255,.24);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 16px 40px rgba(0,0,0,.55)}
+  #tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;background:none;border:0;border-radius:18px;color:var(--mute);font:500 11px/1 var(--f-body);cursor:pointer;transition:color .3s,background .3s,transform .2s}
+  #tabbar button .ic{width:22px;height:22px}
+  #tabbar button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #tabbar button.on{color:#06142e;background:var(--accent);box-shadow:var(--glow)}
+  #tabbar button:active{transform:scale(.94)}
+  #tabbar button:focus-visible{outline-offset:-2px}
+  #dock{display:none}
+
+  /* keep content clear of the bars */
+  main{padding:84px 16px calc(var(--tab-h) + 48px + var(--safe-b))}
+  footer{padding:40px 18px calc(var(--tab-h) + 48px + var(--safe-b))}
+  #toast{bottom:calc(var(--tab-h) + 26px + var(--safe-b));white-space:normal;max-width:calc(100vw - 32px);text-align:center;font-size:14px}
+  #badge{top:auto;right:12px;left:12px;bottom:calc(var(--tab-h) + 22px + var(--safe-b));max-width:none}
+  #badge{pointer-events:none}                  /* the achievement popup never blocks a button underneath it */
+  #player{left:12px;right:auto;bottom:calc(var(--tab-h) + 22px + var(--safe-b))}
+
+  /* readable type and comfortable spacing */
+  h2.sec{font-size:20px;margin:40px 0 14px}
+  h2.sec .k{font-size:11px}
+  .hero{gap:12px}
+  .hero h1{font-size:clamp(28px,8.6vw,40px);min-height:0}
+  .hero h1 .ln{margin-bottom:2px}
+  .sub{font-size:20px;margin-bottom:18px;min-height:0}
+  .cta{gap:10px}
+  .cta .btn{flex:1 1 auto;justify-content:center;min-height:46px}
+  .plate{padding:18px;border-radius:16px}
+  .plate:hover{transform:none}
+  .chapter{grid-template-columns:40px 1fr;gap:12px;margin-bottom:12px}
+  .chapter .no{font-size:30px}
+  .tile{padding:16px}
+  .ticker{font-size:14px}
+  .btn{min-height:44px}
+  .btn.sm{min-height:38px}
+  .btn.ico{width:44px;height:44px}
+  input,textarea,select{font-size:16px;padding:13px 14px}     /* 16px stops iOS from zooming into the field */
+  dialog{width:94vw;padding:20px;border-radius:18px;max-height:86vh}
+  .dlg-h h3{font-size:18px}
+  .kv{font-size:15px}
+  .hero-badge{height:640px}
+  .shelf{gap:18px}
+  .org-row{gap:18px}
+  body.sp-mode main{padding-top:12px}
+}
+
+@media(max-width:380px){
+  .tools select{padding:0 6px;width:58px}
+  .brand img{height:32px;width:32px}
+  #tabbar button{font-size:10px}
+  .hero-badge{height:600px}
+}
+
+/* the Samphatsara wordmark has a black square behind it: blend it into the dark background */
+.sp-logo img{mix-blend-mode:screen}
+
+/* ----- Samphatsara on phones: one-line scrolling menu, lighter header ----- */
+@media(max-width:620px){
+  .sp{padding:0 2px 96px}
+  .sp-top{padding:8px 0 10px;gap:8px;background:linear-gradient(var(--bg) 88%,transparent)}
+  .sp-logo{margin-right:0;width:100%}
+  .sp-logo img{height:24px}
+  .sp-top nav{flex-wrap:nowrap;width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .sp-top nav::-webkit-scrollbar{display:none}
+  .sp-top nav a{flex:none;padding:9px 13px;font-size:14px;min-height:40px}
+  .sp-h{font-size:24px;margin:18px 0 10px}
+  .sp .plate{padding:16px}
+  .sp-season .row{flex-wrap:wrap}
+  .chf{flex-direction:column}
+  .chf select,.chf input{width:100%;min-width:0}
+  .chg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .chc b{font-size:14px}
+  .steps4 a{font-size:13px;padding:8px}
+  .steps4 a span{white-space:normal;line-height:1.25}
+  .idc{width:100%}
+  .it{flex-wrap:wrap}
+}
