@@ -229,7 +229,7 @@
     if (f.size > 12 * 1048576) throw new Error('ไฟล์ใหญ่เกินไป');
     if (!(await sniff(f))) throw new Error('รองรับเฉพาะ PNG, JPG, WEBP');
     let blob = f;
-    try { // shrink to max 900 px so every phone can upload it; if shrinking stalls, send the original (checked below)
+    if (f.size > 2 * 1048576) try { // shrink to max 900 px so every phone can upload it; if shrinking stalls, send the original (checked below)
       const bm = await createImageBitmap(f), k = Math.min(1, 900 / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
       c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
       const small = await Promise.race([new Promise(r => c.toBlob(r, 'image/jpeg', .86)), sleep(6000).then(() => null)]);
@@ -247,16 +247,17 @@
     const f = $('#pf')?.files?.[0]; if (!f) return fail('เลือกรูปหลักฐานก่อน'); if (!myApp() && !season()) return fail('ตอนนี้ยังไม่เปิดรับสมัคร'); lock('b1', true);
     try { const path = await upProof(f, 'form'); const { error } = await sb.from('sp_apply').insert({ form_proof: path, status: 'form' }); if (error) throw error; await load(); location.hash = '#samphatsara/apply/char'; toast('ส่งหลักฐานแล้ว'); SFX.ok() } catch (e) { fail(serr(e.message)) } finally { lock('b1', false) }
   };
+  const bad = m => { fail(m); toast(m) };
   window.spSaveChar = async () => {
     const old = myChar(), num = k => { const x = v(k).replace(',', '.'); return x === '' ? null : Number(x) };
     const row = { first_name: v('cf_first'), last_name: v('cf_last'), nickname: v('cf_nick'), gender: v('cf_gender') || null, age: num('cf_age'), birthday: v('cf_bd') || null, race: v('cf_race') || null, country: v('cf_country'), height_cm: num('cf_h'), weight_kg: num('cf_w'), role: v('cf_role') || null, job: v('cf_job') || null, weapon: v('cf_weapon') || null, power: v('cf_power') || null, history: $('#cf_hist').value.trim() || null };
-    if (!row.first_name || !row.last_name || !row.nickname) return fail('กรอกชื่อ นามสกุล และชื่อเล่น');
-    if (!COUNTRIES.includes(row.country)) return fail('เลือกประเทศ');
-    if (row.age !== null && (!Number.isInteger(row.age) || row.age < 0 || row.age > 999)) return fail('อายุต้องเป็นจำนวนเต็ม (ปี)');
-    for (const k of ['height_cm', 'weight_kg']) if (row[k] !== null && (!Number.isFinite(row[k]) || row[k] < 0 || row[k] > 9999)) return fail('ส่วนสูง / น้ำหนัก ต้องเป็นตัวเลข');
-    if (row.birthday && !/^\d{4}-\d{2}-\d{2}$/.test(row.birthday)) return fail('วันเกิดไม่ถูกต้อง');
-    const f = $('#cf_img')?.files?.[0]; if (!f && !old?.img) return fail('เลือกภาพตัวละครก่อน');
-    lock('b2', true);
+    if (!row.first_name || !row.last_name || !row.nickname) return bad('กรอกชื่อ นามสกุล และชื่อเล่น');
+    if (!COUNTRIES.includes(row.country)) return bad('เลือกประเทศ');
+    if (row.age !== null && (!Number.isInteger(row.age) || row.age < 0 || row.age > 999)) return bad('อายุต้องเป็นจำนวนเต็ม (ปี)');
+    for (const k of ['height_cm', 'weight_kg']) if (row[k] !== null && (!Number.isFinite(row[k]) || row[k] < 0 || row[k] > 9999)) return bad('ส่วนสูง / น้ำหนัก ต้องเป็นตัวเลข');
+    if (row.birthday && !/^\d{4}-\d{2}-\d{2}$/.test(row.birthday)) return bad('วันเกิดไม่ถูกต้อง');
+    const f = $('#cf_img')?.files?.[0]; if (!f && !old?.img) return bad('เลือกภาพตัวละครก่อน');
+    const btn = $('#b2'); if (btn) { btn.disabled = true; btn.dataset.l = btn.textContent; btn.textContent = 'กำลังบันทึก...' }
     let up = null, saved = false; // up = uploaded image url; removed again if the database save fails
     try {
       if (f) { up = await upChar(f); row.img = up }
@@ -269,8 +270,8 @@
       const c = myChar(); if (c && !old) setTimeout(() => window.spCard(c.id), 400); else toast('บันทึกแล้ว');
     } catch (e) {
       if (up && !saved) sb.storage.from('sp-char').remove([up.split('/sp-char/')[1]]).catch(() => {});
-      fail(serr(e.message));
-    } finally { lock('b2', false) }
+      bad(serr(e.message));
+    } finally { const b = $('#b2'); if (b) { b.disabled = false; if (b.dataset.l) b.textContent = b.dataset.l } }
   };
   window.spSendPay = async () => {
     const a = myApp(); if (!a) return; const pr = PR(), items = {}; let total = 0;
