@@ -5,7 +5,7 @@
   Object.assign(D, {
     shop: [{ name: 'ชื่อสินค้า', price: '฿0', status: 'soon', img: '', desc: 'รายละเอียดสินค้า', link: '' }],
     sp_info: [{ title: 'หัวข้อข้อมูล', body: 'รายละเอียดที่ทีมงานต้องการแจ้งผู้เล่น', img: '' }],
-    sp_pay: { qr: '', promptpay: '', accName: '', prices: { server: 20, skill: 5, addon: 10 }, note: '' },
+    sp_pay: { qr: '', promptpay: '', accName: '', prices: { v: 5, server: 20, skill: 10, addon_shop: 10, addon_ai: 15 }, note: '' },
     sp_prize: { unit: 'เหรียญ', p1: 1000000, p2: 500000, p3: 100000, f3: 20000, f2: 10000, l3: 20000, l2: 5000 },
     contacts: [],
     texts: { th: { hero_btn1: T.th.hero_btn1, hero_btn2: T.th.hero_btn2, news: T.th.news }, en: { hero_btn1: T.en.hero_btn1, hero_btn2: T.en.hero_btn2, news: T.en.news } }

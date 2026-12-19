@@ -183,7 +183,19 @@ addEventListener('keydown', e => { if (e.key === 'Escape') toggleDrawer(false) }
 
 /* ----- render (views live in views.js) ----- */
 let lastViewKey = '';
-const NICE_ERR = [[/invalid login credentials/i, 'อีเมลหรือรหัสผ่านไม่ถูกต้อง (ถ้าเพิ่งสมัคร ต้องกดลิงก์ยืนยันในอีเมลก่อน)'], [/email not confirmed/i, 'ยังไม่ได้ยืนยันอีเมล กรุณากดลิงก์ในอีเมลที่ได้รับ'], [/user not found|no user/i, 'ไม่พบบัญชีนี้ กรุณาสมัครสมาชิกก่อน'], [/already registered|already exists/i, 'อีเมลนี้สมัครแล้ว กรุณาเข้าสู่ระบบ'], [/rate limit|too many/i, 'ลองใหม่เร็วเกินไป รอสักครู่']];
+const NICE_ERR = [
+  [/email not confirmed/i, 'ยังไม่ได้ยืนยันอีเมล กรุณากดลิงก์ในอีเมลที่ได้รับ'],
+  [/invalid login credentials/i, 'อีเมลหรือรหัสผ่านไม่ถูกต้อง (ถ้าเพิ่งสมัครและระบบเปิดยืนยันอีเมล ต้องกดลิงก์ในอีเมลก่อน)'],
+  [/database error saving new user|unexpected_failure/i, 'ระบบสร้างโปรไฟล์ไม่สำเร็จ ลองเปลี่ยนชื่อผู้ใช้แล้วสมัครใหม่อีกครั้ง'],
+  [/email rate limit|over_email_send_rate_limit/i, 'ระบบส่งอีเมลยืนยันเต็มชั่วคราว กรุณารอสักครู่แล้วลองใหม่ หรือแจ้งทีมงาน'],
+  [/rate limit|too many|over_request_rate_limit|security purposes/i, 'ลองใหม่เร็วเกินไป รอสักครู่'],
+  [/password.*(at least|short|weak|characters|easy)|weak_password/i, 'รหัสผ่านสั้นหรือง่ายเกินไป (ขั้นต่ำ 8 ตัวอักษร)'],
+  [/signups? (not allowed|are disabled)|signup.*disabled/i, 'ขณะนี้ปิดรับสมัครสมาชิกชั่วคราว'],
+  [/invalid.*email|unable to validate email/i, 'รูปแบบอีเมลไม่ถูกต้อง'],
+  [/failed to fetch|networkerror|load failed|timeout/i, 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'],
+  [/user not found|no user/i, 'ไม่พบบัญชีนี้ กรุณาสมัครสมาชิกก่อน'],
+  [/already registered|already exists|user_already_exists/i, 'อีเมลนี้สมัครแล้ว กรุณาเข้าสู่ระบบ']
+];
 const niceErr = m => NICE_ERR.find(([r]) => r.test(String(m)))?.[1] || m;
 window.niceErr = niceErr;
 function render(anim) {
@@ -206,53 +218,101 @@ window.render = render;
 
 /* ----- dialogs ----- */
 const dlg = $('#dlg');
-const show = h => { dlg.innerHTML = h + `<p class="err" id="err"></p>`; if (!dlg.open) dlg.showModal(); SFX.open() };
+const show = h => { dlg.onkeydown = null; dlg.innerHTML = h + `<p class="err" id="err"></p>`; if (!dlg.open) dlg.showModal(); SFX.open() };
 window.show = show; window.dlg = dlg;
 const field = (id, l, ty = 'text', val = '') => `<label for="${id}">${l}</label><input id="${id}" type="${ty}" value="${esc(val)}">`;
 window.field = field;
 function authDlg(mode) {
   show(`<div class="dlg-h"><h3>${t(mode)}</h3><button class="btn sm" onclick="dlg.close()">${t('close')}</button></div>
     <div class="tabs"><button class="btn sm ${mode == 'login' ? 'pri' : ''}" onclick="authDlg('login')">${t('login')}</button><button class="btn sm ${mode == 'signup' ? 'pri' : ''}" onclick="authDlg('signup')">${t('signup')}</button></div>
-    ${mode == 'signup' ? `<input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">` + field('dn', t('dname')) + field('un', t('uname')) : ''}
-    ${field('e', t('email'), 'email')}${field('p', t('pw'), 'password')}${mode == 'signup' ? field('pc', t('pw2'), 'password') : ''}
-    <button class="btn pri" onclick="${mode}()">${t(mode)}</button>`);
+    ${mode == 'signup' ? `<input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">` + field('dn', t('dname')) + field('un', t('uname')) + `<small class="muted">ชื่อผู้ใช้: ตัวอักษรอังกฤษ ตัวเลข _ . ยาว 3-20 ตัว</small>` : ''}
+    ${field('e', t('email'), 'email')}${field('p', t('pw'), 'password')}${mode == 'signup' ? field('pc', t('pw2'), 'password') + `<small class="muted">รหัสผ่านอย่างน้อย 8 ตัวอักษร</small>` : ''}
+    <button class="btn pri" id="go" onclick="${mode}()">${t(mode)}</button>`);
+  const em = $('#e'); if (em) { em.autocomplete = 'email'; em.inputMode = 'email' }
+  const pw = $('#p'); if (pw) pw.autocomplete = mode == 'login' ? 'current-password' : 'new-password';
+  dlg.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); window[mode]() } };
 }
 window.authDlg = authDlg;
-/* if the account signed in but has no profile row, create a plain member profile for it (role is never set from the client) */
-async function ensureProfile() {
-  if (!sb || !S.uid || S.me) return;
-  const { data } = await sb.auth.getUser(); const u = data?.user; if (!u) return;
-  const meta = u.user_metadata || {};
-  const base = String(meta.username || (u.email || '').split('@')[0] || '').replace(/[^A-Za-z0-9_.]/g, '').slice(0, 20);
-  const names = [base.length >= 3 ? base : null, 'user' + u.id.replace(/-/g, '').slice(0, 8)].filter(Boolean);
-  for (const username of names) {
-    const { error } = await sb.from('profiles').insert({ id: u.id, username, display_name: String(meta.display_name || username).slice(0, 40), role: 'member' });
-    if (!error) break;
-    if (!/duplicate|unique/i.test(error.message)) { toast(niceErr(error.message)); break }
-  }
-  await load();
+/* if the account signed in but has no profile row, create a plain member profile (server RPC first, direct insert as fallback; role is never set from the client) */
+let ensuring = null;
+function ensureProfile() {
+  if (ensuring) return ensuring;
+  ensuring = (async () => {
+    try {
+      if (!sb) return;
+      const { data } = await sb.auth.getUser(); const u = data?.user; if (!u) return;
+      if (S.prof?.some(p => p.id === u.id)) return;
+      let ok = false;
+      try { const r = await sb.rpc('ensure_my_profile'); ok = !r.error && !!r.data } catch (e) {}
+      if (!ok) {
+        const meta = u.user_metadata || {};
+        const base = String(meta.username || (u.email || '').split('@')[0] || '').replace(/[^A-Za-z0-9_.]/g, '').slice(0, 20);
+        const names = [base.length >= 3 ? base : null, 'user' + u.id.replace(/-/g, '').slice(0, 8)].filter(Boolean);
+        for (const username of names) {
+          const { error } = await sb.from('profiles').insert({ id: u.id, username, display_name: String(meta.display_name || username).slice(0, 40), role: 'member' });
+          if (!error) break;
+          if (!/duplicate|unique|exists/i.test(error.message)) { toast(niceErr(error.message)); break }
+        }
+      }
+      await load();
+    } finally { ensuring = null }
+  })();
+  return ensuring;
 }
 window.ensureProfile = ensureProfile;
 
+/* run an auth action with the button locked (no double clicks) and every error shown in Thai */
+async function withBusy(fn) {
+  const b = $('#go'); if (b) { b.disabled = true; b.dataset.l = b.textContent; b.textContent = '...' }
+  try { return await fn() } catch (e) { fail(niceErr(e?.message || e)) }
+  finally { const c = $('#go'); if (c) { c.disabled = false; if (c.dataset.l) c.textContent = c.dataset.l } }
+}
+function mailDlg(email) {
+  show(`<div class="dlg-h"><h3>ตรวจอีเมลของคุณ</h3><button class="btn sm" onclick="dlg.close()">${t('close')}</button></div>
+    <p>เราส่งลิงก์ยืนยันไปที่ <b>${esc(email)}</b> แล้ว กดลิงก์ในอีเมล (ดูในกล่องสแปมด้วย) จากนั้นกลับมาเข้าสู่ระบบ</p><br>
+    <button class="btn" id="go" data-e="${esc(email)}" onclick="resendMail(this.dataset.e)">ส่งอีเมลอีกครั้ง</button> <button class="btn pri" onclick="authDlg('login')">${t('login')}</button>`);
+}
+async function resendMail(email) {
+  if (!gate('resend', 3, 120000)) return fail(t('wait'));
+  return withBusy(async () => { const { error } = await sb.auth.resend({ type: 'signup', email }); if (error) return fail(niceErr(error.message)); toast('ส่งอีเมลยืนยันอีกครั้งแล้ว') });
+}
+
 async function login() {
-  if (!sb) return fail(t('no_backend')); if (!gate('auth')) return fail(t('wait'));
-  const { error } = await sb.auth.signInWithPassword({ email: v('e'), password: v('p') });
-  if (error) return fail(niceErr(error.message));
-  dlg.close(); await load(); if (!S.me) await ensureProfile(); render(); SFX.ok();
-  if (S.me) toast(t('welcome')); else toast('เข้าสู่ระบบแล้ว แต่สร้างโปรไฟล์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+  if (!sb) return fail(t('no_backend'));
+  const em = v('e').toLowerCase(), pw = $('#p')?.value || '';
+  if (!em || !pw) return fail(t('fill'));
+  if (!gate('auth', 8)) return fail(t('wait'));
+  return withBusy(async () => {
+    const { error } = await sb.auth.signInWithPassword({ email: em, password: pw });
+    if (error) { if (/not confirmed/i.test(error.message)) return mailDlg(em); return fail(niceErr(error.message)) }
+    dlg.close(); await load(); if (!S.me) await ensureProfile(); render(); SFX.ok();
+    if (S.me) toast(t('welcome')); else toast('เข้าสู่ระบบแล้ว แต่สร้างโปรไฟล์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+  });
 }
 async function signup() {
   if (!sb) return fail(t('no_backend'));
-  const dn = v('dn'), un = v('un'), em = v('e'), pw = $('#p').value;
-  if ($('#hp').value) return; if (!gate('auth')) return fail(t('wait'));
-  if (!dn || dn.length > 40 || !/^[\w.]{3,20}$/.test(un) || !em || pw.length < 8) return fail(t('fill'));
+  if ($('#hp')?.value) return;
+  const dn = v('dn'), un = v('un'), em = v('e').toLowerCase(), pw = $('#p')?.value || '';
+  if (!dn || dn.length > 40 || !/^[A-Za-z0-9_.]{3,20}$/.test(un) || !/^\S+@\S+\.\S+$/.test(em) || pw.length < 8) return fail(t('fill'));
   if (pw !== $('#pc').value) return fail(t('mismatch'));
-  if (S.prof.some(p => p.username?.toLowerCase() === un.toLowerCase())) return fail(t('uname_taken'));
-  const { data, error } = await sb.auth.signUp({ email: em, password: pw, options: { data: { username: un, display_name: dn } } });
-  if ((error && /regist|exist/i.test(error.message)) || (data?.user && !data.user.identities?.length)) { authDlg('login'); return fail(t('email_used')) }
-  if (error) return fail(error.message);
-  dlg.close(); SFX.ok();
-  if (data.session) { await load(); render(); toast(t('welcome')) } else toast(t('check_mail'));
+  if (!gate('auth', 8)) return fail(t('wait'));
+  return withBusy(async () => {
+    let free = !S.prof.some(p => p.username?.toLowerCase() === un.toLowerCase());
+    try { const r = await sb.rpc('username_available', { u: un }); if (!r.error && typeof r.data === 'boolean') free = r.data } catch (e) {}
+    if (!free) return fail(t('uname_taken'));
+    const { data, error } = await sb.auth.signUp({ email: em, password: pw, options: { data: { username: un, display_name: dn } } });
+    if ((error && /regist|exist/i.test(error.message)) || (!error && data?.user && !data.user.identities?.length)) { authDlg('login'); return fail(t('email_used')) }
+    if (error) return fail(niceErr(error.message));
+    let session = data.session;
+    if (!session) { // some projects return no session even when confirmation is off: try to sign in right away
+      const r = await sb.auth.signInWithPassword({ email: em, password: pw });
+      session = r.data?.session;
+      if (!session && r.error && !/invalid login|not confirmed/i.test(r.error.message)) return fail(niceErr(r.error.message));
+    }
+    if (!session) return mailDlg(em);
+    dlg.close(); SFX.ok(); await ensureProfile(); await load(); render();
+    toast(S.me ? t('welcome') : 'สมัครสำเร็จ แต่โหลดโปรไฟล์ไม่สำเร็จ กรุณาเข้าสู่ระบบอีกครั้ง');
+  });
 }
 async function logout() { await sb.auth.signOut(); dlg.close(); await load(); render(); SFX.click() }
 async function saveProf() {
@@ -260,7 +320,7 @@ async function saveProf() {
   if (error) return fail(error.message);
   await load(); render(); dlg.close(); SFX.ok(); toast(t('saved'));
 }
-Object.assign(window, { login, signup, logout, saveProf });
+Object.assign(window, { login, signup, logout, saveProf, resendMail });
 async function postNews() {
   if (!v('nt') || v('nt').length > 120 || v('nb').length > 2000) return fail(t('fill'));
   if (!gate('news')) return fail(t('wait'));
