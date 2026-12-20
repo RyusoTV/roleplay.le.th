@@ -12,14 +12,17 @@
   const fmt = n => Number(n || 0).toLocaleString('th-TH'), dt = s => new Date(s).toLocaleString('th-TH'), dd = s => s ? new Date(s).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' }) : '-';
   const season = () => SP.seasons.find(s => s.is_open) || null;
   const myApp = () => { const s = season(); return s ? SP.apps.find(a => a.uid === S.uid && a.season_id === s.id) || null : null };
-  const myChar = () => SP.chars.find(c => c.uid === S.uid) || null;
-  const charOf = uid => SP.chars.find(c => c.uid === uid) || null;
+  const myChars = () => SP.chars.filter(c => c.uid === S.uid);
+  const myChar = () => myChars().find(c => !c.is_extra) || myChars()[0] || null;   /* the character made when applying */
+  const charOf = uid => SP.chars.find(c => c.uid === uid && !c.is_extra) || SP.chars.find(c => c.uid === uid) || null;
+  const routeId = () => +parts()[3] || 0;
+  const canExtra = () => { const a = myApp(); return !!(S.me && a && ['pending', 'approved'].includes(a.status)) };
   const idOf = c => SP.ids.find(x => x.char_id === c?.id)?.id_no || '';
   const fmtId = n => n && n.length === 13 ? `${n[0]}-${n.slice(1, 5)}-${n.slice(5, 10)}-${n.slice(10, 12)}-${n[12]}` : (n || '-');
   const ST = { form: 'ส่งฟอร์มแล้ว · รอชำระเงิน', pending: 'รอทีมงานตรวจสอบ', approved: 'อนุมัติแล้ว', rejected: 'ไม่อนุมัติ' };
   const CST = { pending: 'รออนุมัติ', approved: 'อนุมัติแล้ว', rejected: 'ไม่ผ่าน' };
   const needLogin = () => `<div class="plate"><p>ต้องเข้าสู่ระบบก่อนจึงจะใช้งานส่วนนี้ได้</p><br><button class="btn pri snd" onclick="authDlg('login')">${ic('user')}${t('login')}</button></div>`;
-  const SERR = [[/READ_FILE|could not be read|NotReadable|permission problems/i, 'อ่านไฟล์ภาพไม่ได้ (มือถือบล็อกการเข้าถึงไฟล์) กรุณากดเลือกภาพใหม่จากแกลเลอรีหรือโฟลเดอร์ Downloads อีกครั้ง ถ้ายังไม่ได้ให้แคปหน้าจอภาพนั้นแล้วเลือกภาพแคป'], [/database error saving new user/i, 'ระบบสมัครสมาชิกยังไม่พร้อม ทีมงานต้องรัน supabase-ALL-IN-ONE.sql'], [/season full/i, 'ซีซั่นนี้เต็มแล้ว (ครบจำนวนที่รับ) กรุณารอซีซั่นหน้า'], [/registration closed|season closed/i, 'ตอนนี้ยังไม่เปิดรับสมัคร'], [/create character first/i, 'ต้องสร้างตัวละครก่อนชำระเงิน'], [/slow down/i, 'ลองใหม่เร็วเกินไป รอสักครู่'], [/complete payment first/i, 'ต้องชำระเงินก่อน'], [/not allowed/i, 'ไม่ได้รับอนุญาต'], [/staff only/i, 'เฉพาะทีมงาน'], [/null value|not-null/i, 'ข้อมูลไม่ครบ กรุณาตรวจสอบทุกช่องแล้วลองใหม่'], [/duplicate key|sp_apply_uid_season/i, 'คุณสมัครซีซั่นนี้ไปแล้ว'], [/check constraint|sp_apply_total_chk|sp_char_chk/i, 'ข้อมูลบางช่องไม่อยู่ในช่วงที่ระบบรับได้ กรุณาตรวจสอบอีกครั้ง'], [/invalid input syntax/i, 'รูปแบบข้อมูลไม่ถูกต้อง (อายุ ส่วนสูง น้ำหนัก ต้องเป็นตัวเลข)'], [/row-level security/i, 'ไม่มีสิทธิ์ทำรายการนี้ (ถ้าเพิ่งอัปเดตระบบ ให้รัน supabase-v7-stability.sql)'], [/sp_characters|sp_seasons|schema cache|does not exist/i, 'ฐานข้อมูลยังไม่ได้อัปเดต กรุณารัน supabase-v5-samphatsara.sql']];
+  const SERR = [[/apply first/i, 'ต้องสมัครซีซั่นนี้ให้เสร็จ (ส่งชำระเงินแล้ว) ก่อน จึงจะสร้างตัวละครเพิ่มได้'], [/too many characters/i, 'สร้างตัวละครได้ไม่เกิน 10 ตัว'], [/READ_FILE|could not be read|NotReadable|permission problems/i, 'อ่านไฟล์ภาพไม่ได้ (มือถือบล็อกการเข้าถึงไฟล์) กรุณากดเลือกภาพใหม่จากแกลเลอรีหรือโฟลเดอร์ Downloads อีกครั้ง ถ้ายังไม่ได้ให้แคปหน้าจอภาพนั้นแล้วเลือกภาพแคป'], [/database error saving new user/i, 'ระบบสมัครสมาชิกยังไม่พร้อม ทีมงานต้องรัน supabase-ALL-IN-ONE.sql'], [/season full/i, 'ซีซั่นนี้เต็มแล้ว (ครบจำนวนที่รับ) กรุณารอซีซั่นหน้า'], [/registration closed|season closed/i, 'ตอนนี้ยังไม่เปิดรับสมัคร'], [/create character first/i, 'ต้องสร้างตัวละครก่อนชำระเงิน'], [/slow down/i, 'ลองใหม่เร็วเกินไป รอสักครู่'], [/complete payment first/i, 'ต้องชำระเงินก่อน'], [/not allowed/i, 'ไม่ได้รับอนุญาต'], [/staff only/i, 'เฉพาะทีมงาน'], [/null value|not-null/i, 'ข้อมูลไม่ครบ กรุณาตรวจสอบทุกช่องแล้วลองใหม่'], [/duplicate key|sp_apply_uid_season/i, 'คุณสมัครซีซั่นนี้ไปแล้ว'], [/check constraint|sp_apply_total_chk|sp_char_chk/i, 'ข้อมูลบางช่องไม่อยู่ในช่วงที่ระบบรับได้ กรุณาตรวจสอบอีกครั้ง'], [/invalid input syntax/i, 'รูปแบบข้อมูลไม่ถูกต้อง (อายุ ส่วนสูง น้ำหนัก ต้องเป็นตัวเลข)'], [/row-level security/i, 'ไม่มีสิทธิ์ทำรายการนี้ (ถ้าเพิ่งอัปเดตระบบ ให้รัน supabase-v8-multi-char.sql)'], [/sp_characters|sp_seasons|schema cache|does not exist/i, 'ฐานข้อมูลยังไม่ได้อัปเดต กรุณารัน supabase-v5-samphatsara.sql']];
   const serr = m => SERR.find(([r]) => r.test(String(m)))?.[1] || (window.niceErr ? niceErr(m) : String(m));
 
   /* ---------- data: loaded together with the main site data ---------- */
@@ -78,7 +81,7 @@
       ${rows(c).filter(r => r[1]).map(([k, x]) => `<div class="kv"><span>${k}</span><b>${esc(x)}</b></div>`).join('')}</div></div>
       ${c.history ? `<h4 style="margin:14px 0 6px;color:var(--accent)">ประวัติ</h4><p style="white-space:pre-wrap">${esc(c.history)}</p>` : ''}
       ${(own || isStaff()) && idOf(c) ? `<div class="kv"><span>รหัสบัตร</span><b class="mono">${esc(fmtId(idOf(c)))}</b></div>` : ''}
-      <div class="cta" style="margin-top:14px">${(own || isStaff()) ? `<button class="btn pri snd" onclick="spCard(${c.id})">${ic('star')}ดูบัตรประชาชน</button>` : ''}${own ? `<a class="btn snd" href="#samphatsara/apply/char-edit" onclick="dlg.close()">แก้ไขตัวละคร</a>` : ''}
+      <div class="cta" style="margin-top:14px">${(own || isStaff()) ? `<button class="btn pri snd" onclick="spCard(${c.id})">${ic('star')}ดูบัตรประชาชน</button>` : ''}${own ? `<a class="btn snd" href="#samphatsara/apply/char-edit/${c.id}" onclick="dlg.close()">แก้ไขตัวละคร</a>` : ''}
       ${isStaff() ? `<button class="btn sm snd" onclick="spCharStatus(${c.id},'approved')">อนุมัติ</button><button class="btn sm snd" onclick="spCharStatus(${c.id},'rejected')">ไม่ผ่าน</button>` : ''}</div>`);
   };
   window.spCharStatus = async (id, s) => { const { error } = await sb.from('sp_characters').update({ status: s }).eq('id', id); if (error) return toast(serr(error.message)); await load(); render(); window.spChar(id); SFX.ok() };
@@ -94,7 +97,7 @@
     chars: () => {
       const q = SP.q.trim().toLowerCase();
       const list = SP.chars.filter(c => (c.status !== 'rejected' || c.uid === S.uid || isStaff()) && (!SP.cf || c.country === SP.cf) && (!q || `${c.nickname} ${c.first_name} ${c.last_name} ${c.race || ''}`.toLowerCase().includes(q)));
-      return `<h1 class="sp-h">ตัวละครผู้เล่น</h1><div class="chf"><select onchange="SP.cf=this.value;render()" aria-label="ประเทศ"><option value="">ทุกประเทศ</option>${COUNTRIES.map(c => `<option ${SP.cf === c ? 'selected' : ''}>${c}</option>`).join('')}</select><input id="chq" placeholder="ค้นหาชื่อ / เผ่าพันธุ์" value="${esc(SP.q)}" oninput="spQ(this.value)"></div>
+      return `<h1 class="sp-h">ตัวละครผู้เล่น</h1>${canExtra() ? '<a class="btn sm pri snd" href="#samphatsara/apply/char-new" style="margin-bottom:10px">+ สร้างตัวละครเพิ่ม</a>' : ''}<div class="chf"><select onchange="SP.cf=this.value;render()" aria-label="ประเทศ"><option value="">ทุกประเทศ</option>${COUNTRIES.map(c => `<option ${SP.cf === c ? 'selected' : ''}>${c}</option>`).join('')}</select><input id="chq" placeholder="ค้นหาชื่อ / เผ่าพันธุ์" value="${esc(SP.q)}" oninput="spQ(this.value)"></div>
       <div class="chg">${list.map(c => `<button class="chc snd" onclick="spChar(${c.id})"><span class="chc-ph" style="${safeUrl(c.img) ? `background-image:url('${safeUrl(c.img)}')` : ''}"></span><b>${esc(c.nickname)}</b><small>${esc(c.first_name)} ${esc(c.last_name)}</small><em>${esc(c.country)}</em>${c.status !== 'approved' ? `<i class="stat ${c.status}">${CST[c.status]}</i>` : ''}</button>`).join('') || '<p class="muted">ยังไม่มีตัวละคร</p>'}</div>`;
     },
     lottery: () => {
@@ -112,14 +115,14 @@
       if (full && !a) return head + seasonBar() + `<div class="plate"><h3>ซีซั่นนี้เต็มแล้ว</h3><p class="muted">รับสมัครครบ ${s.capacity} คนแล้ว ไม่สามารถเข้าเล่นได้ในซีซั่นนี้ กรุณารอซีซั่นหน้า ติดตามประกาศได้ที่หน้าหลัก</p>${ch ? '<br><button class="btn snd" onclick="spCard(' + ch.id + ')">ดูบัตรประชาชนของฉัน</button>' : ''}</div>` + staffPanel();
       const done = [!!a, !!ch, !!a && ['pending', 'approved'].includes(a.status), !!a?.joined];
       const open = n => n === 1 || (n === 2 && done[0]) || (n === 3 && done[0] && done[1]) || (n === 4 && done[2]);
-      const key = { form: 1, char: 2, 'char-edit': 2, pay: 3, join: 4 }[step()];
+      let key = { form: 1, char: 2, 'char-edit': 2, 'char-new': done[2] ? 2 : 0, pay: 3, join: 4 }[step()];
       let cur = key && open(key) ? key : (done.findIndex(x => !x) + 1 || 4);
       if (!key && done.every(Boolean)) cur = 4;
       const NM = ['สมัครปกติ', 'สร้างตัวละคร', 'ชำระเงิน', 'รับยศ'], RT = ['form', 'char', 'pay', 'join'];
       const bar = `<div class="steps4">${NM.map((n, i) => `<a class="snd ${cur === i + 1 ? 'on' : ''} ${done[i] ? 'done' : ''} ${open(i + 1) ? '' : 'lock'}" ${open(i + 1) ? `href="#samphatsara/apply/${RT[i]}"` : ''}><i>${done[i] ? '✓' : i + 1}</i><span>${n}</span></a>`).join('')}</div>`;
       return head + seasonBar() + bar + [stepForm, stepChar, stepPay, stepJoin][cur - 1](a, ch, done) + staffPanel();
     },
-    account: () => !S.me ? `<h1 class="sp-h">บัญชี</h1>${needLogin()}` : `<h1 class="sp-h">บัญชี</h1>${window.profileForm(S.me)}${myChar() ? `<h3 style="margin:18px 0 8px">ตัวละครของฉัน</h3><div class="plate"><div class="row"><b style="flex:1">${esc(myChar().nickname)} · ${esc(myChar().country)}</b><span class="stat ${myChar().status}">${CST[myChar().status]}</span></div><div class="cta" style="margin-top:8px"><button class="btn sm snd" onclick="spChar(${myChar().id})">ข้อมูลตัวละคร</button><button class="btn sm pri snd" onclick="spCard(${myChar().id})">บัตรประชาชน</button></div></div>` : ''}<h3 style="margin:18px 0 8px">ใบสมัครของฉัน</h3>${SP.apps.filter(a => a.uid === S.uid).map(a => `<div class="plate"><span class="stat ${a.status}">${ST[a.status] || a.status}</span> <small class="muted">${esc(SP.seasons.find(s => s.id === a.season_id)?.name || '')} · ${dt(a.created_at)} · ${fmt(a.total)} บาท</small></div>`).join('') || '<p class="muted">ยังไม่มีใบสมัคร</p>'}`
+    account: () => !S.me ? `<h1 class="sp-h">บัญชี</h1>${needLogin()}` : `<h1 class="sp-h">บัญชี</h1>${window.profileForm(S.me)}${myChars().length ? `<h3 style="margin:18px 0 8px">ตัวละครของฉัน</h3>${myChars().map(c => `<div class="plate"><div class="row"><b style="flex:1">${esc(c.nickname)} · ${esc(c.country)}${c.is_extra ? ' <small class="muted">(เพิ่มเติม)</small>' : ''}</b><span class="stat ${c.status}">${CST[c.status]}</span></div><div class="cta" style="margin-top:8px"><button class="btn sm snd" onclick="spChar(${c.id})">ข้อมูลตัวละคร</button><button class="btn sm pri snd" onclick="spCard(${c.id})">บัตรประชาชน</button></div></div>`).join('')}${canExtra() ? '<a class="btn sm snd" href="#samphatsara/apply/char-new">+ สร้างตัวละครเพิ่ม</a>' : ''}` : ''}<h3 style="margin:18px 0 8px">ใบสมัครของฉัน</h3>${SP.apps.filter(a => a.uid === S.uid).map(a => `<div class="plate"><span class="stat ${a.status}">${ST[a.status] || a.status}</span> <small class="muted">${esc(SP.seasons.find(s => s.id === a.season_id)?.name || '')} · ${dt(a.created_at)} · ${fmt(a.total)} บาท</small></div>`).join('') || '<p class="muted">ยังไม่มีใบสมัคร</p>'}`
   };
 
   /* ---------- apply: step 1 · normal application ---------- */
@@ -130,14 +133,19 @@
   }
 
   /* ---------- apply: step 2 · character ---------- */
-  function stepChar(a, ch) {
-    if (ch && step() !== 'char-edit') {
-      const no = idOf(ch);
-      return `<div class="plate"><div class="row"><h3 style="flex:1">ตัวละครของคุณ</h3><span class="stat ${ch.status}">${CST[ch.status]}</span></div>${no ? cardHTML(ch, no) : '<p class="muted">กำลังออกรหัสบัตร...</p>'}<p class="muted" style="font-size:12px;margin:10px 0">รหัสบัตรมีเฉพาะคุณและทีมงานเท่านั้นที่เห็น</p>
-        <div class="cta"><a class="btn snd" href="#samphatsara/apply/char-edit">แก้ไขตัวละคร</a><a class="btn pri snd" href="#samphatsara/apply/pay">ถัดไป · ชำระเงิน</a></div></div>`;
+  function stepChar(a, mainCh, done) {
+    const isNew = step() === 'char-new', eid = routeId();
+    const ch = isNew ? null : (eid ? SP.chars.find(x => x.id === eid && x.uid === S.uid) || null : mainCh);
+    const editing = isNew || step() === 'char-edit' || !mainCh;
+    if (!editing) {
+      const no = idOf(mainCh), extras = myChars().filter(x => x.id !== mainCh.id);
+      return `<div class="plate"><div class="row"><h3 style="flex:1">ตัวละครของคุณ</h3><span class="stat ${mainCh.status}">${CST[mainCh.status]}</span></div>${no ? cardHTML(mainCh, no) : '<p class="muted">กำลังออกรหัสบัตร...</p>'}<p class="muted" style="font-size:12px;margin:10px 0">รหัสบัตรมีเฉพาะคุณและทีมงานเท่านั้นที่เห็น</p>
+        <div class="cta"><a class="btn snd" href="#samphatsara/apply/char-edit">แก้ไขตัวละคร</a><a class="btn pri snd" href="#samphatsara/apply/pay">ถัดไป · ชำระเงิน</a></div></div>
+        ${extras.length ? `<h3 style="margin:14px 0 8px">ตัวละครเพิ่มเติม</h3>${extras.map(c => `<div class="plate"><div class="row"><b style="flex:1">${esc(c.nickname)} · ${esc(c.country)}</b><span class="stat ${c.status}">${CST[c.status]}</span></div><div class="cta" style="margin-top:8px"><button class="btn sm snd" onclick="spChar(${c.id})">ข้อมูล</button><button class="btn sm pri snd" onclick="spCard(${c.id})">บัตร</button><a class="btn sm snd" href="#samphatsara/apply/char-edit/${c.id}">แก้ไข</a></div></div>`).join('')}` : ''}
+        ${done && done[2] ? `<div class="plate"><h3>สร้างตัวละครเพิ่ม</h3><p class="muted" style="font-size:13px">ผู้เล่นที่สมัครซีซั่นนี้แล้วสร้างตัวละครเพิ่มได้ ตัวละครเพิ่มเติม <b>ไม่นับ</b>เป็นที่นั่งของซีซั่น (ที่นั่งนับเฉพาะคนที่สมัครและสร้างตัวละครตั้งแต่เริ่ม)</p><br><a class="btn pri snd" href="#samphatsara/apply/char-new">+ สร้างตัวละครเพิ่ม</a></div>` : ''}`;
     }
     const c = ch || {}, o = (k, d = '') => esc(c[k] ?? d), sel = (list, cur, ph) => `<option value="">${ph}</option>` + list.map(x => `<option ${cur === x ? 'selected' : ''}>${x}</option>`).join('');
-    return `<div class="plate cf" data-keep><h3>${ch ? 'แก้ไขตัวละคร' : '2) สร้างตัวละคร'}</h3>${ch && ch.status === 'approved' ? '<p class="muted" style="font-size:13px">หากแก้ไข ตัวละครจะกลับไปรอทีมงานอนุมัติใหม่</p>' : ''}
+    return `<div class="plate cf" data-keep><h3>${isNew ? 'สร้างตัวละครเพิ่ม' : ch ? 'แก้ไขตัวละคร' : '2) สร้างตัวละคร'}</h3>${isNew ? '<p class="muted" style="font-size:13px">ตัวละครเพิ่มเติมไม่นับเป็นที่นั่งของซีซั่น</p>' : ''}${ch && ch.status === 'approved' ? '<p class="muted" style="font-size:13px">หากแก้ไข ตัวละครจะกลับไปรอทีมงานอนุมัติใหม่</p>' : ''}
       <div class="cf-top"><div class="cf-ph" id="cfpv" style="${safeUrl(c.img) ? `background-image:url('${safeUrl(c.img)}')` : ''}"><span>${ic('plus')}ภาพตัวละคร</span></div><div class="cf-g">
         <div><label for="cf_first">ชื่อ</label><input id="cf_first" maxlength="40" value="${o('first_name')}"></div><div><label for="cf_last">นามสกุล</label><input id="cf_last" maxlength="40" value="${o('last_name')}"></div>
         <div><label for="cf_nick">ชื่อเล่น</label><input id="cf_nick" maxlength="30" value="${o('nickname')}"></div><div><label for="cf_gender">เพศ</label><select id="cf_gender">${sel(['ชาย', 'หญิง', 'อื่นๆ'], c.gender, 'เลือกเพศ')}</select></div>
@@ -149,7 +157,7 @@
         <div><label for="cf_weapon">อาวุธ</label><input id="cf_weapon" maxlength="120" value="${o('weapon')}"></div><div><label for="cf_power">พลัง</label><input id="cf_power" maxlength="300" value="${o('power')}"></div></div>
       <label for="cf_hist">ประวัติ</label><textarea id="cf_hist" rows="6" maxlength="2500">${o('history')}</textarea>
       <p class="muted" style="font-size:12px">เมื่อบันทึกเสร็จ ระบบจะสุ่มรหัสบัตรประชาชนให้อัตโนมัติ</p>
-      <div class="cta"><button class="btn pri snd" id="b2" onclick="spSaveChar()">${ch ? 'บันทึกการแก้ไข' : 'สร้างตัวละคร'}</button>${ch ? '<a class="btn snd" href="#samphatsara/apply/char">ยกเลิก</a>' : ''}</div><p class="err" id="err"></p></div>`;
+      <div class="cta"><button class="btn pri snd" id="b2" onclick="spSaveChar()">${ch ? 'บันทึกการแก้ไข' : 'สร้างตัวละคร'}</button>${mainCh ? '<a class="btn snd" href="#samphatsara/apply/char">ยกเลิก</a>' : ''}${ch?.is_extra ? `<button class="btn snd" onclick="spDelChar(${ch.id})">ลบตัวละครนี้</button>` : ''}</div><p class="err" id="err"></p></div>`;
   }
 
   /* ---------- apply: step 3 · payment ---------- */
@@ -229,10 +237,10 @@
     if (f.size > 12 * 1048576) throw new Error('ไฟล์ใหญ่เกินไป');
     if (!(await sniff(f))) throw new Error('รองรับเฉพาะ PNG, JPG, WEBP');
     let blob = f;
-    if (f.size > 2 * 1048576) try { // shrink to max 900 px so every phone can upload it; if shrinking stalls, send the original (checked below)
-      const bm = await createImageBitmap(f), k = Math.min(1, 900 / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
+    if (f.size > 600 * 1024) try { // shrink to max 900 px so every phone can upload it; if shrinking stalls, send the original (checked below)
+      const bm = await createImageBitmap(f), k = Math.min(1, 800 / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
       c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
-      const small = await Promise.race([new Promise(r => c.toBlob(r, 'image/jpeg', .86)), sleep(6000).then(() => null)]);
+      const small = await Promise.race([new Promise(r => c.toBlob(r, 'image/jpeg', .82)), sleep(6000).then(() => null)]);
       if (small) blob = small;
     } catch (e) { /* fall through to the original file */ }
     if (blob === f && f.size > 3 * 1048576) throw new Error('ภาพใหญ่เกิน 3 MB');
@@ -254,7 +262,7 @@
   }
   const picked = async id => SP.pk[id] || (($('#' + id)?.files?.[0]) ? readPick($('#' + id)) : null);
   window.spPick = async i => {
-    try { const b = await readPick(i); const e = $('#cfpv'); if (i.id === 'cf_img' && b && e) e.style.backgroundImage = `url('${URL.createObjectURL(b)}')`; if (b) toast('เลือกไฟล์แล้ว: ' + (i.files[0]?.name || 'ภาพ')) }
+    try { const b = await readPick(i); const e = $('#cfpv'); if (i.id === 'cf_img' && b) { if (e) e.style.backgroundImage = `url('${URL.createObjectURL(b)}')`; SP.up = { src: b, p: upChar(b) }; SP.up.p.catch(() => {}) } /* upload starts now, so saving later is instant */ if (b) toast('เลือกไฟล์แล้ว: ' + (i.files[0]?.name || 'ภาพ')) }
     catch (e) { bad(serr(e.message)) }
   };
   const lock = (id, on) => { const b = $('#' + id); if (b) b.disabled = on };
@@ -265,8 +273,10 @@
     try { const path = await upProof(f, 'form'); const { error } = await sb.from('sp_apply').insert({ form_proof: path, status: 'form' }); if (error) throw error; await load(); location.hash = '#samphatsara/apply/char'; SP.pk = {}; toast('ส่งหลักฐานแล้ว'); SFX.ok() } catch (e) { fail(serr(e.message)) } finally { lock('b1', false) }
   };
   const bad = m => { fail(m); toast(m) };
+  const takeUpload = async f => { if (SP.up && SP.up.src === f) { try { return await SP.up.p } catch (e) {} } return upChar(f) };
   window.spSaveChar = async () => {
-    const old = myChar(), num = k => { const x = v(k).replace(',', '.'); return x === '' ? null : Number(x) };
+    const isNew = step() === 'char-new', eid = routeId(), old = isNew ? null : (eid ? SP.chars.find(x => x.id === eid && x.uid === S.uid) : myChar());
+    const num = k => { const x = v(k).replace(',', '.'); return x === '' ? null : Number(x) };
     const row = { first_name: v('cf_first'), last_name: v('cf_last'), nickname: v('cf_nick'), gender: v('cf_gender') || null, age: num('cf_age'), birthday: v('cf_bd') || null, race: v('cf_race') || null, country: v('cf_country'), height_cm: num('cf_h'), weight_kg: num('cf_w'), role: v('cf_role') || null, job: v('cf_job') || null, weapon: v('cf_weapon') || null, power: v('cf_power') || null, history: $('#cf_hist').value.trim() || null };
     if (!row.first_name || !row.last_name || !row.nickname) return bad('กรอกชื่อ นามสกุล และชื่อเล่น');
     if (!row.race) return bad('เลือกเผ่าพันธุ์'); if (!COUNTRIES.includes(row.country)) return bad('เลือกประเทศ');
@@ -277,18 +287,28 @@
     const btn = $('#b2'); if (btn) { btn.disabled = true; btn.dataset.l = btn.textContent; btn.textContent = 'กำลังบันทึก...' }
     let up = null, saved = false; // up = uploaded image url; removed again if the database save fails
     try {
-      if (f) { up = await upChar(f); row.img = up }
+      if (f) { up = await takeUpload(f); row.img = up }
       const r = old
-        ? await sb.from('sp_characters').update(row).eq('id', old.id)
-        : await sb.from('sp_characters').insert({ ...row, uid: S.uid }); // owner must be sent explicitly
+        ? await sb.from('sp_characters').update(row).eq('id', old.id).select().single()
+        : await sb.from('sp_characters').insert({ ...row, uid: S.uid }).select().single(); // owner must be sent explicitly
       if (r.error) throw r.error;
-      saved = true; SP.pk = {};
-      await load(); location.hash = '#samphatsara/apply/char'; render(true); SFX.ok();
-      const c = myChar(); if (c && !old) setTimeout(() => window.spCard(c.id), 400); else toast('บันทึกแล้ว');
+      saved = true; SP.pk = {}; SP.up = null;
+      /* show the result straight away from the server's answer: no full reload */
+      const i = SP.chars.findIndex(x => x.id === r.data.id); if (i >= 0) SP.chars[i] = r.data; else SP.chars.push(r.data);
+      location.hash = '#samphatsara/apply/char'; render(true); SFX.ok();
+      if (!old) {
+        const { data: idr } = await sb.from('sp_card_ids').select('*').eq('char_id', r.data.id).maybeSingle();
+        if (idr) SP.ids.push(idr); render(true); window.spCard(r.data.id);
+      } else toast('บันทึกแล้ว');
     } catch (e) {
       if (up && !saved) sb.storage.from('sp-char').remove([up.split('/sp-char/')[1]]).catch(() => {});
       bad(serr(e.message));
     } finally { const b = $('#b2'); if (b) { b.disabled = false; if (b.dataset.l) b.textContent = b.dataset.l } }
+  };
+  window.spDelChar = async id => {
+    if (!confirm('ลบตัวละครนี้?')) return;
+    const { error } = await sb.from('sp_characters').delete().eq('id', id); if (error) return bad(serr(error.message));
+    SP.chars = SP.chars.filter(x => x.id !== id); SP.ids = SP.ids.filter(x => x.char_id !== id); location.hash = '#samphatsara/apply/char'; render(true); toast('ลบแล้ว');
   };
   window.spSendPay = async () => {
     const a = myApp(); if (!a) return; const pr = PR(), items = {}; let total = 0;
