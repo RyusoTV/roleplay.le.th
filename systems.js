@@ -58,8 +58,9 @@ function cmdList(q) {
     { k: 'act', label: 'คัดลอกอีเมล · Copy email', hint: 'mail', run: () => window.copyText('luminaethercompany@gmail.com') },
     { k: 'act', label: 'แชร์เว็บไซต์ · Share', hint: 'share', run: () => shareSite() },
     { k: 'act', label: 'ความสำเร็จ · Achievements', hint: 'trophy', run: () => openAch() },
+    { k: 'act', label: (window.SAFE ? 'ปิดโหมดปลอดภัย' : 'โหมดปลอดภัย (ลดเอฟเฟกต์กันเว็บล่ม)') + ' · Safe mode', hint: 'safe crash lite', run: () => toggleSafe() },
     { k: 'act', label: 'ลดแอนิเมชัน · Reduce motion', hint: 'toggle', run: () => toggleCalm() },
-    { k: 'act', label: isStaff() ? t('backstage') : t('login'), hint: 'lock', run: () => $('#dBack')?.click() || authDlg('login') }
+    ...(isStaff() ? [{ k: 'act', label: t('backstage'), hint: 'lock', run: () => window.backstage?.('tab-news') }] : S.me ? [] : [{ k: 'act', label: t('login'), hint: 'login', run: () => authDlg('login') }])
   ];
   const s = q.trim().toLowerCase();
   return s ? base.filter(x => (x.label + ' ' + x.hint).toLowerCase().includes(s)) : base;

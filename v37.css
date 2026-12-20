@@ -82,7 +82,7 @@ body.sp-mode #tabbar{display:none!important}
 }
 
 /* the Samphatsara wordmark has a black square behind it: blend it into the dark background */
-.sp-logo img{mix-blend-mode:screen}
+.sp-logo img{height:26px;width:auto}
 
 /* ----- Samphatsara on phones: one-line scrolling menu, lighter header ----- */
 @media(max-width:620px){

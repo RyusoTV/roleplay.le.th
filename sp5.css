@@ -1,5 +1,5 @@
 /* ===== v3.5 · Samphatsara: seasons, characters, ID card, 4-step apply ===== */
-.sp-logo{display:flex;align-items:center}.sp-logo img{height:28px;width:auto;filter:drop-shadow(0 0 10px rgba(255,255,255,.25))}
+.sp-logo{display:flex;align-items:center}.sp-logo img{height:28px;width:auto;}
 .mono{font-family:ui-monospace,monospace;letter-spacing:.08em}
 .sp-season .row{display:flex;align-items:center;gap:10px}.sp-season.closed{border-style:dashed}.sp-season.full{border-color:#ff7a8a}
 .sp-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:8px}.sp-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#b8892e,#e2c27a);transition:width .8s var(--ease)}
@@ -43,9 +43,9 @@ select option{background:#0a1024;color:#fff}
 /* ===== ID card ===== */
 .idc{--rx:0deg;--ry:0deg;container-type:inline-size;position:relative;width:min(100%,540px);aspect-ratio:1.586;margin:14px auto;border-radius:4.2cqw;overflow:hidden;color:#fff;background:#050505;border:1px solid rgba(255,255,255,.28);box-shadow:0 20px 60px rgba(0,0,0,.65),0 0 0 1px rgba(226,194,122,.25) inset;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s var(--ease);font-family:var(--f-body)}
 .idc *{box-sizing:border-box}
-.idc-bg{position:absolute;inset:0;background:url(sp-banner.webp) center/cover;opacity:.32;filter:grayscale(1) contrast(1.2)}
+.idc-bg{position:absolute;inset:0;background:url(sp-banner.webp) center/cover;opacity:.32}
 .idc-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(0,0,0,.88) 10%,rgba(0,0,0,.35) 60%,rgba(0,0,0,.8))}
-.idc-lotus{position:absolute;right:-8cqw;bottom:-10cqw;width:62cqw;opacity:.22;mix-blend-mode:screen;pointer-events:none}
+.idc-lotus{position:absolute;right:-8cqw;bottom:-10cqw;width:62cqw;opacity:.2;pointer-events:none}
 .idc-shine{position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);transform:translateX(-120%);animation:idcshine 5s 1s infinite;pointer-events:none}
 @keyframes idcshine{60%,100%{transform:translateX(120%)}}
 .idc-top{position:absolute;left:4cqw;right:4cqw;top:3cqw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(226,194,122,.55);padding-bottom:2cqw}
@@ -62,3 +62,6 @@ select option{background:#0a1024;color:#fff}
 .idc-seal b{font-size:1.55cqw;letter-spacing:.06em}
 @keyframes seal{from{transform:scale(2.2) rotate(10deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.idc-shine,.idc-seal,.fin-seal{animation:none}.idc{transition:none}}
+
+.cf-g .wide{grid-column:1/-1}.cf small.muted{display:block;margin-top:4px;font-size:12px;line-height:1.5}
+.cf optgroup{font-style:normal;color:#e2c27a}

@@ -19,7 +19,7 @@
   const ST = { form: 'ส่งฟอร์มแล้ว · รอชำระเงิน', pending: 'รอทีมงานตรวจสอบ', approved: 'อนุมัติแล้ว', rejected: 'ไม่อนุมัติ' };
   const CST = { pending: 'รออนุมัติ', approved: 'อนุมัติแล้ว', rejected: 'ไม่ผ่าน' };
   const needLogin = () => `<div class="plate"><p>ต้องเข้าสู่ระบบก่อนจึงจะใช้งานส่วนนี้ได้</p><br><button class="btn pri snd" onclick="authDlg('login')">${ic('user')}${t('login')}</button></div>`;
-  const SERR = [[/season full/i, 'ซีซั่นนี้เต็มแล้ว (ครบจำนวนที่รับ) กรุณารอซีซั่นหน้า'], [/registration closed|season closed/i, 'ตอนนี้ยังไม่เปิดรับสมัคร'], [/create character first/i, 'ต้องสร้างตัวละครก่อนชำระเงิน'], [/slow down/i, 'ลองใหม่เร็วเกินไป รอสักครู่'], [/complete payment first/i, 'ต้องชำระเงินก่อน'], [/not allowed/i, 'ไม่ได้รับอนุญาต'], [/staff only/i, 'เฉพาะทีมงาน'], [/null value|not-null/i, 'ข้อมูลไม่ครบ กรุณาตรวจสอบทุกช่องแล้วลองใหม่'], [/duplicate key|sp_apply_uid_season/i, 'คุณสมัครซีซั่นนี้ไปแล้ว'], [/check constraint|sp_apply_total_chk|sp_char_chk/i, 'ข้อมูลบางช่องไม่อยู่ในช่วงที่ระบบรับได้ กรุณาตรวจสอบอีกครั้ง'], [/invalid input syntax/i, 'รูปแบบข้อมูลไม่ถูกต้อง (อายุ ส่วนสูง น้ำหนัก ต้องเป็นตัวเลข)'], [/row-level security/i, 'ไม่มีสิทธิ์ทำรายการนี้ (ถ้าเพิ่งอัปเดตระบบ ให้รัน supabase-v7-stability.sql)'], [/sp_characters|sp_seasons|schema cache|does not exist/i, 'ฐานข้อมูลยังไม่ได้อัปเดต กรุณารัน supabase-v5-samphatsara.sql']];
+  const SERR = [[/READ_FILE|could not be read|NotReadable|permission problems/i, 'อ่านไฟล์ภาพไม่ได้ (มือถือบล็อกการเข้าถึงไฟล์) กรุณากดเลือกภาพใหม่จากแกลเลอรีหรือโฟลเดอร์ Downloads อีกครั้ง ถ้ายังไม่ได้ให้แคปหน้าจอภาพนั้นแล้วเลือกภาพแคป'], [/database error saving new user/i, 'ระบบสมัครสมาชิกยังไม่พร้อม ทีมงานต้องรัน supabase-ALL-IN-ONE.sql'], [/season full/i, 'ซีซั่นนี้เต็มแล้ว (ครบจำนวนที่รับ) กรุณารอซีซั่นหน้า'], [/registration closed|season closed/i, 'ตอนนี้ยังไม่เปิดรับสมัคร'], [/create character first/i, 'ต้องสร้างตัวละครก่อนชำระเงิน'], [/slow down/i, 'ลองใหม่เร็วเกินไป รอสักครู่'], [/complete payment first/i, 'ต้องชำระเงินก่อน'], [/not allowed/i, 'ไม่ได้รับอนุญาต'], [/staff only/i, 'เฉพาะทีมงาน'], [/null value|not-null/i, 'ข้อมูลไม่ครบ กรุณาตรวจสอบทุกช่องแล้วลองใหม่'], [/duplicate key|sp_apply_uid_season/i, 'คุณสมัครซีซั่นนี้ไปแล้ว'], [/check constraint|sp_apply_total_chk|sp_char_chk/i, 'ข้อมูลบางช่องไม่อยู่ในช่วงที่ระบบรับได้ กรุณาตรวจสอบอีกครั้ง'], [/invalid input syntax/i, 'รูปแบบข้อมูลไม่ถูกต้อง (อายุ ส่วนสูง น้ำหนัก ต้องเป็นตัวเลข)'], [/row-level security/i, 'ไม่มีสิทธิ์ทำรายการนี้ (ถ้าเพิ่งอัปเดตระบบ ให้รัน supabase-v7-stability.sql)'], [/sp_characters|sp_seasons|schema cache|does not exist/i, 'ฐานข้อมูลยังไม่ได้อัปเดต กรุณารัน supabase-v5-samphatsara.sql']];
   const serr = m => SERR.find(([r]) => r.test(String(m)))?.[1] || (window.niceErr ? niceErr(m) : String(m));
 
   /* ---------- data: loaded together with the main site data ---------- */
@@ -70,7 +70,7 @@
     show(`<div class="dlg-h"><h3>บัตรประจำตัวประชาชน</h3><button class="btn sm" onclick="dlg.close()">${t('close')}</button></div>${no ? cardHTML(c, no) : '<p class="muted">ไม่พบรหัสบัตร (เฉพาะเจ้าของบัตรและทีมงานเท่านั้นที่เห็นรหัส)</p>'}${c.uid === S.uid ? '<p class="muted" style="font-size:12px;margin-top:10px">รหัสบัตรนี้มีเฉพาะคุณและทีมงานเท่านั้นที่เห็น ผู้เล่นคนอื่นมองไม่เห็น</p>' : ''}`);
     tilt();
   };
-  const rows = c => [['ชื่อ - นามสกุล', `${c.first_name} ${c.last_name}`], ['ชื่อเล่น', c.nickname], ['เพศ', c.gender], ['อายุ', c.age != null ? c.age + ' ปี' : ''], ['วันเกิด', c.birthday ? dd(c.birthday) : ''], ['เผ่าพันธุ์', c.race], ['ประเทศ', c.country], ['ส่วนสูง / น้ำหนัก', (c.height_cm != null || c.weight_kg != null) ? `${c.height_cm ?? '-'} ซม. / ${c.weight_kg ?? '-'} กก.` : ''], ['บทบาท', c.role], ['อาชีพ', c.job], ['อาวุธ', c.weapon], ['พลัง', c.power]];
+  const rows = c => [['ชื่อ - นามสกุล', `${c.first_name} ${c.last_name}`], ['ชื่อเล่น', c.nickname], ['เพศ', c.gender], ['อายุ', c.age != null ? c.age + ' ปี' : ''], ['วันเกิด', c.birthday ? dd(c.birthday) : ''], ['เผ่าพันธุ์', c.race], ['เกี่ยวกับเผ่าพันธุ์', raceDesc(c.race)], ['ประเทศ', c.country], ['ส่วนสูง / น้ำหนัก', (c.height_cm != null || c.weight_kg != null) ? `${c.height_cm ?? '-'} ซม. / ${c.weight_kg ?? '-'} กก.` : ''], ['บทบาท', c.role], ['อาชีพ', c.job], ['อาวุธ', c.weapon], ['พลัง', c.power]];
   window.spChar = id => {
     const c = SP.chars.find(x => x.id === id); if (!c) return; const img = safeUrl(c.img), own = c.uid === S.uid;
     show(`<div class="dlg-h"><h3>${esc(c.nickname)}</h3><button class="btn sm" onclick="dlg.close()">${t('close')}</button></div>
@@ -126,7 +126,7 @@
   function stepForm(a) {
     return `<div class="plate"><h3>1) กรอกแบบฟอร์มสมัคร</h3><p class="muted">กรอกแบบฟอร์มให้ครบ แล้วแคปหน้าจอหลังส่งเป็นหลักฐาน</p><br><a class="btn pri snd" href="${FORM}" target="_blank" rel="noopener noreferrer">${ic('globe')}เปิดแบบฟอร์ม</a></div>
       ${a ? `<div class="plate"><span class="stat approved">ส่งหลักฐานแล้ว</span><p class="muted" style="margin:8px 0">คุณสมัครซีซั่นนี้แล้ว ไปขั้นตอนถัดไปได้เลย</p><a class="btn pri snd" href="#samphatsara/apply/char">ถัดไป · สร้างตัวละคร</a></div>`
-        : `<div class="plate"><h3>2) ส่งรูปหลักฐาน</h3><input id="pf" type="file" accept="image/png,image/jpeg,image/webp"><p class="muted" style="font-size:12px">PNG / JPG / WEBP ไม่เกิน 5 MB · ทีมงานเท่านั้นที่เห็นรูปนี้</p><button class="btn pri snd" id="b1" onclick="spSendForm()">ส่งหลักฐานและไปขั้นตอนสร้างตัวละคร</button><p class="err" id="err"></p></div>`}`;
+        : `<div class="plate" data-keep><h3>2) ส่งรูปหลักฐาน</h3><input id="pf" type="file" accept="image/png,image/jpeg,image/webp" onchange="spPick(this)"><p class="muted" style="font-size:12px">PNG / JPG / WEBP ไม่เกิน 5 MB · ทีมงานเท่านั้นที่เห็นรูปนี้</p><button class="btn pri snd" id="b1" onclick="spSendForm()">ส่งหลักฐานและไปขั้นตอนสร้างตัวละคร</button><p class="err" id="err"></p></div>`}`;
   }
 
   /* ---------- apply: step 2 · character ---------- */
@@ -137,13 +137,13 @@
         <div class="cta"><a class="btn snd" href="#samphatsara/apply/char-edit">แก้ไขตัวละคร</a><a class="btn pri snd" href="#samphatsara/apply/pay">ถัดไป · ชำระเงิน</a></div></div>`;
     }
     const c = ch || {}, o = (k, d = '') => esc(c[k] ?? d), sel = (list, cur, ph) => `<option value="">${ph}</option>` + list.map(x => `<option ${cur === x ? 'selected' : ''}>${x}</option>`).join('');
-    return `<div class="plate cf"><h3>${ch ? 'แก้ไขตัวละคร' : '2) สร้างตัวละคร'}</h3>${ch && ch.status === 'approved' ? '<p class="muted" style="font-size:13px">หากแก้ไข ตัวละครจะกลับไปรอทีมงานอนุมัติใหม่</p>' : ''}
+    return `<div class="plate cf" data-keep><h3>${ch ? 'แก้ไขตัวละคร' : '2) สร้างตัวละคร'}</h3>${ch && ch.status === 'approved' ? '<p class="muted" style="font-size:13px">หากแก้ไข ตัวละครจะกลับไปรอทีมงานอนุมัติใหม่</p>' : ''}
       <div class="cf-top"><div class="cf-ph" id="cfpv" style="${safeUrl(c.img) ? `background-image:url('${safeUrl(c.img)}')` : ''}"><span>${ic('plus')}ภาพตัวละคร</span></div><div class="cf-g">
         <div><label for="cf_first">ชื่อ</label><input id="cf_first" maxlength="40" value="${o('first_name')}"></div><div><label for="cf_last">นามสกุล</label><input id="cf_last" maxlength="40" value="${o('last_name')}"></div>
         <div><label for="cf_nick">ชื่อเล่น</label><input id="cf_nick" maxlength="30" value="${o('nickname')}"></div><div><label for="cf_gender">เพศ</label><select id="cf_gender">${sel(['ชาย', 'หญิง', 'อื่นๆ'], c.gender, 'เลือกเพศ')}</select></div>
         <div><label for="cf_age">อายุ (ปี)</label><input id="cf_age" inputmode="numeric" maxlength="5" value="${o('age')}"></div><div><label for="cf_bd">วันเกิด</label><input id="cf_bd" type="date" value="${o('birthday')}"></div></div></div>
-      <input id="cf_img" type="file" accept="image/png,image/jpeg,image/webp" onchange="spPrev(this)" style="margin-top:8px"><p class="muted" style="font-size:12px">ภาพตัวละคร PNG / JPG / WEBP ไม่เกิน 3 MB ${ch ? '(ไม่เลือกใหม่ = ใช้ภาพเดิม)' : ''}</p>
-      <div class="cf-g" style="margin-top:10px"><div><label for="cf_race">เผ่าพันธุ์</label><input id="cf_race" maxlength="60" value="${o('race')}"></div><div><label for="cf_country">ประเทศ</label><select id="cf_country">${sel(COUNTRIES, c.country, 'เลือกประเทศ')}</select></div>
+      <input id="cf_img" type="file" accept="image/png,image/jpeg,image/webp" onchange="spPick(this)" style="margin-top:8px"><p class="muted" style="font-size:12px">ภาพตัวละคร PNG / JPG / WEBP ไม่เกิน 3 MB ${ch ? '(ไม่เลือกใหม่ = ใช้ภาพเดิม)' : ''}</p>
+      <div class="cf-g" style="margin-top:10px"><div class="wide"><label for="cf_race">เผ่าพันธุ์</label><select id="cf_race" onchange="spRaceDesc()">${raceOpts(c.race)}</select><small class="muted" id="cf_racedesc">${esc(raceDesc(c.race))}</small></div><div><label for="cf_country">ประเทศ</label><select id="cf_country">${sel(COUNTRIES, c.country, 'เลือกประเทศ')}</select></div>
         <div><label for="cf_h">ส่วนสูง (ซม.)</label><input id="cf_h" inputmode="decimal" maxlength="7" value="${o('height_cm')}"></div><div><label for="cf_w">น้ำหนัก (กก.)</label><input id="cf_w" inputmode="decimal" maxlength="7" value="${o('weight_kg')}"></div>
         <div><label for="cf_role">บทบาท</label><input id="cf_role" maxlength="80" value="${o('role')}"></div><div><label for="cf_job">อาชีพ</label><input id="cf_job" maxlength="80" value="${o('job')}"></div>
         <div><label for="cf_weapon">อาวุธ</label><input id="cf_weapon" maxlength="120" value="${o('weapon')}"></div><div><label for="cf_power">พลัง</label><input id="cf_power" maxlength="300" value="${o('power')}"></div></div>
@@ -159,11 +159,11 @@
       return `<div class="plate"><div class="row"><h3 style="flex:1">ชำระเงิน</h3><span class="stat ${a.status}">${ST[a.status]}</span></div>${Object.keys(a.items || {}).map(k => `<div class="it"><span>${esc(ILABEL[k] || k)}</span><b>${fmt(pr[k])} บาท</b></div>`).join('')}<div class="it"><span>รวมทั้งหมด</span><b>${fmt(a.total)} บาท</b></div><p class="muted" style="margin:8px 0">ช่องทาง: ${a.method === 'truemoney' ? 'TrueMoney' : 'พร้อมเพย์'}</p><a class="btn pri snd" href="#samphatsara/apply/join">ถัดไป · รับยศ</a></div>`;
     }
     const m = a.method || 'promptpay';
-    return `<div class="plate"><h3>3) เลือกรายการที่ต้องจ่าย</h3><p class="muted" style="font-size:13px">ติ๊กเฉพาะรายการที่ต้องการ ระบบคำนวณยอดให้อัตโนมัติ</p>${ITEMS.map(([k, l]) => `<label class="it"><input type="checkbox" data-k="${k}" ${a.items?.[k] ? 'checked' : ''} onchange="spTotal()"><span>${l}</span><b>${fmt(pr[k])} บาท</b></label>`).join('')}<div class="it tot"><span>รวมทั้งหมด</span><b id="tot">0 บาท</b></div></div>
+    return `<div class="plate" data-keep><h3>3) เลือกรายการที่ต้องจ่าย</h3><p class="muted" style="font-size:13px">ติ๊กเฉพาะรายการที่ต้องการ ระบบคำนวณยอดให้อัตโนมัติ</p>${ITEMS.map(([k, l]) => `<label class="it"><input type="checkbox" data-k="${k}" ${a.items?.[k] ? 'checked' : ''} onchange="spTotal()"><span>${l}</span><b>${fmt(pr[k])} บาท</b></label>`).join('')}<div class="it tot"><span>รวมทั้งหมด</span><b id="tot">0 บาท</b></div></div>
       <div class="plate"><h3>ช่องทางการชำระเงิน</h3><div class="pm"><label class="snd"><input type="radio" name="pm" value="promptpay" ${m === 'promptpay' ? 'checked' : ''} onchange="spPm()"><span>พร้อมเพย์ (Thai QR)</span></label><label class="snd"><input type="radio" name="pm" value="truemoney" ${m === 'truemoney' ? 'checked' : ''} onchange="spPm()"><span>TrueMoney Wallet</span></label></div>
         <div id="pm-promptpay" class="pmb"><img class="qr" src="qr-promptpay.webp" alt="Thai QR PromptPay"><p class="muted" style="font-size:13px">สแกนจ่ายด้วยแอปธนาคารใดก็ได้ ตามยอดรวมด้านบน</p></div>
         <div id="pm-truemoney" class="pmb"><img class="qr" src="qr-truemoney.webp" alt="TrueMoney QR"><p class="muted" style="font-size:13px">สแกนจ่ายด้วย TrueMoney Wallet หรือสร้างซองของขวัญแล้ววางลิงก์ด้านล่าง</p><input id="gl" placeholder="(ไม่บังคับ) https://gift.truemoney.com/campaign/?v=..." value="${esc(a.gift_link || '')}"></div>
-        <label for="ps">แนบสลิปการโอน</label><input id="ps" type="file" accept="image/png,image/jpeg,image/webp"><p class="muted" style="font-size:12px">PNG / JPG / WEBP ไม่เกิน 5 MB</p></div>
+        <label for="ps">แนบสลิปการโอน</label><input id="ps" type="file" accept="image/png,image/jpeg,image/webp" onchange="spPick(this)"><p class="muted" style="font-size:12px">PNG / JPG / WEBP ไม่เกิน 5 MB</p></div>
       ${S.cfg.sp_pay?.note ? `<p class="muted">${esc(S.cfg.sp_pay.note)}</p>` : ''}<button class="btn pri snd" id="b3" onclick="spSendPay()">ส่งการชำระเงิน</button><p class="err" id="err"></p>`;
   }
 
@@ -240,23 +240,40 @@
     const { error } = await sb.storage.from('sp-char').upload(path, blob, { contentType: blob.type || 'image/jpeg' });
     if (error) throw error; return sb.storage.from('sp-char').getPublicUrl(path).data.publicUrl;
   }
+  const raceOpts = cur => `<option value="">เลือกเผ่าพันธุ์ (100 เผ่า)</option>` + (window.RACES || []).map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(([n]) => `<option value="${esc(n)}" ${cur === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>`).join('')
+    + (cur && !(window.RACES || []).some(([, l]) => l.some(([n]) => n === cur)) ? `<option value="${esc(cur)}" selected>${esc(cur)}</option>` : '');
+  const raceDesc = n => { for (const [, l] of window.RACES || []) for (const [a, d] of l) if (a === n) return d; return '' };
+  window.spRaceDesc = () => { const e = $('#cf_racedesc'); if (e) e.textContent = raceDesc($('#cf_race').value) };
+  /* files are copied into memory the moment they are picked: Android Chrome revokes access to the original
+     ("requested file could not be read") if the page re-renders or the app is switched before saving */
+  SP.pk = {};
+  async function readPick(i) {
+    const f = i.files?.[0]; if (!f) { delete SP.pk[i.id]; return null }
+    try { const b = new Blob([await f.arrayBuffer()], { type: f.type || 'application/octet-stream' }); SP.pk[i.id] = b; return b }
+    catch (e) { delete SP.pk[i.id]; try { i.value = '' } catch (x) {} throw new Error('READ_FILE') }
+  }
+  const picked = async id => SP.pk[id] || (($('#' + id)?.files?.[0]) ? readPick($('#' + id)) : null);
+  window.spPick = async i => {
+    try { const b = await readPick(i); const e = $('#cfpv'); if (i.id === 'cf_img' && b && e) e.style.backgroundImage = `url('${URL.createObjectURL(b)}')`; if (b) toast('เลือกไฟล์แล้ว: ' + (i.files[0]?.name || 'ภาพ')) }
+    catch (e) { bad(serr(e.message)) }
+  };
   const lock = (id, on) => { const b = $('#' + id); if (b) b.disabled = on };
-  window.spPrev = i => { const f = i.files?.[0], e = $('#cfpv'); if (!f || !e) return; e.style.backgroundImage = `url('${URL.createObjectURL(f)}')` };
+  window.spPrev = i => window.spPick(i);
 
   window.spSendForm = async () => {
-    const f = $('#pf')?.files?.[0]; if (!f) return fail('เลือกรูปหลักฐานก่อน'); if (!myApp() && !season()) return fail('ตอนนี้ยังไม่เปิดรับสมัคร'); lock('b1', true);
-    try { const path = await upProof(f, 'form'); const { error } = await sb.from('sp_apply').insert({ form_proof: path, status: 'form' }); if (error) throw error; await load(); location.hash = '#samphatsara/apply/char'; toast('ส่งหลักฐานแล้ว'); SFX.ok() } catch (e) { fail(serr(e.message)) } finally { lock('b1', false) }
+    let f; try { f = await picked('pf') } catch (e) { return bad(serr(e.message)) } if (!f) return fail('เลือกรูปหลักฐานก่อน'); if (!myApp() && !season()) return fail('ตอนนี้ยังไม่เปิดรับสมัคร'); lock('b1', true);
+    try { const path = await upProof(f, 'form'); const { error } = await sb.from('sp_apply').insert({ form_proof: path, status: 'form' }); if (error) throw error; await load(); location.hash = '#samphatsara/apply/char'; SP.pk = {}; toast('ส่งหลักฐานแล้ว'); SFX.ok() } catch (e) { fail(serr(e.message)) } finally { lock('b1', false) }
   };
   const bad = m => { fail(m); toast(m) };
   window.spSaveChar = async () => {
     const old = myChar(), num = k => { const x = v(k).replace(',', '.'); return x === '' ? null : Number(x) };
     const row = { first_name: v('cf_first'), last_name: v('cf_last'), nickname: v('cf_nick'), gender: v('cf_gender') || null, age: num('cf_age'), birthday: v('cf_bd') || null, race: v('cf_race') || null, country: v('cf_country'), height_cm: num('cf_h'), weight_kg: num('cf_w'), role: v('cf_role') || null, job: v('cf_job') || null, weapon: v('cf_weapon') || null, power: v('cf_power') || null, history: $('#cf_hist').value.trim() || null };
     if (!row.first_name || !row.last_name || !row.nickname) return bad('กรอกชื่อ นามสกุล และชื่อเล่น');
-    if (!COUNTRIES.includes(row.country)) return bad('เลือกประเทศ');
+    if (!row.race) return bad('เลือกเผ่าพันธุ์'); if (!COUNTRIES.includes(row.country)) return bad('เลือกประเทศ');
     if (row.age !== null && (!Number.isInteger(row.age) || row.age < 0 || row.age > 999)) return bad('อายุต้องเป็นจำนวนเต็ม (ปี)');
     for (const k of ['height_cm', 'weight_kg']) if (row[k] !== null && (!Number.isFinite(row[k]) || row[k] < 0 || row[k] > 9999)) return bad('ส่วนสูง / น้ำหนัก ต้องเป็นตัวเลข');
     if (row.birthday && !/^\d{4}-\d{2}-\d{2}$/.test(row.birthday)) return bad('วันเกิดไม่ถูกต้อง');
-    const f = $('#cf_img')?.files?.[0]; if (!f && !old?.img) return bad('เลือกภาพตัวละครก่อน');
+    let f; try { f = await picked('cf_img') } catch (e) { return bad(serr(e.message)) } if (!f && !old?.img) return bad('เลือกภาพตัวละครก่อน');
     const btn = $('#b2'); if (btn) { btn.disabled = true; btn.dataset.l = btn.textContent; btn.textContent = 'กำลังบันทึก...' }
     let up = null, saved = false; // up = uploaded image url; removed again if the database save fails
     try {
@@ -265,7 +282,7 @@
         ? await sb.from('sp_characters').update(row).eq('id', old.id)
         : await sb.from('sp_characters').insert({ ...row, uid: S.uid }); // owner must be sent explicitly
       if (r.error) throw r.error;
-      saved = true;
+      saved = true; SP.pk = {};
       await load(); location.hash = '#samphatsara/apply/char'; render(true); SFX.ok();
       const c = myChar(); if (c && !old) setTimeout(() => window.spCard(c.id), 400); else toast('บันทึกแล้ว');
     } catch (e) {
@@ -277,7 +294,7 @@
     const a = myApp(); if (!a) return; const pr = PR(), items = {}; let total = 0;
     document.querySelectorAll('[data-k]').forEach(b => { if (b.checked) { items[b.dataset.k] = true; total += +pr[b.dataset.k] || 0 } });
     if (!total) return fail('เลือกอย่างน้อย 1 รายการ');
-    const m = document.querySelector('input[name=pm]:checked')?.value || 'promptpay', f = $('#ps').files[0], gl = m === 'truemoney' ? v('gl') : '';
+    const m = document.querySelector('input[name=pm]:checked')?.value || 'promptpay', f = await picked('ps').catch(() => null), gl = m === 'truemoney' ? v('gl') : '';
     if (gl && !/^https:\/\/gift\.truemoney\.com\//.test(gl)) return fail('ลิงก์ซองต้องขึ้นต้นด้วย https://gift.truemoney.com/');
     if (!f && !gl) return fail('แนบสลิปการโอน' + (m === 'truemoney' ? ' หรือวางลิงก์ซองของขวัญ' : ''));
     lock('b3', true);

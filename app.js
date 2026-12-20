@@ -154,8 +154,8 @@ function renderShell(activeId) {
     </div>`;
   $('#drawer').innerHTML = `<nav aria-label="main">${menu().map(m => window.drawerItem(m, cur)).join('')}</nav>
     <div class="extra">${S.me ? `${esc(S.me.display_name)} · ${roleTxt(S.me.role)}` : t('login')}</div>
-    <div class="drawer-staff">${isStaff() ? `<button class="btn sm snd" data-act="back">${ic('gear')}${t('backstage')}</button><button class="btn sm pri snd" data-act="edit">${ic('palette')}${t('edit_site')}</button>` : `<button class="btn sm snd" data-act="back">${ic('lock')}${t('backstage')}</button>`}</div>`;
-  $('#dock').innerHTML = `${isStaff() ? `<button class="btn sm snd" id="dBack">${ic('gear')}${t('backstage')}</button><button class="btn sm pri snd" id="dEdit">${ic('palette')}${t('edit_site')}</button>` : `<button class="btn sm snd" id="dBack">${ic('lock')}${t('backstage')}</button>`}`;
+    <div class="drawer-staff">${isStaff() ? `<button class="btn sm snd" data-act="back">${ic('gear')}${t('backstage')}</button><button class="btn sm pri snd" data-act="edit">${ic('palette')}${t('edit_site')}</button>` : ''}</div>`;
+  $('#dock').innerHTML = `${isStaff() ? `<button class="btn sm snd" id="dBack">${ic('gear')}${t('backstage')}</button><button class="btn sm pri snd" id="dEdit">${ic('palette')}${t('edit_site')}</button>` : ''}`;
   $('#tabbar').innerHTML = [['home', 'home', t('home')], ['info', 'info', t('info')], ['works', 'book', t('works')], ['shop', 'bag', t('shop')]]
     .map(([id, i, l]) => `<button class="snd ${cur.id === id ? 'on' : ''}" data-tab="${id}" aria-label="${esc(l)}"${cur.id === id ? ' aria-current="page"' : ''}>${ic(i)}<span>${esc(l)}</span></button>`).join('')
     + `<button class="snd" data-act="menu" aria-label="${esc(t('menu'))}" aria-expanded="false">${ic('layers')}<span>${esc(t('menu'))}</span></button>`;
@@ -164,7 +164,7 @@ function renderShell(activeId) {
   $('#cmdBtn').onclick = () => window.openCmd?.();
   $('#acct').onclick = () => (S.me ? (location.hash = '#account') : authDlg('login'));
   $('#burger').onclick = () => toggleDrawer();
-  $('#dBack').onclick = () => (isStaff() ? window.backstage?.('tab-news') : authDlg('login'));
+  if ($('#dBack')) $('#dBack').onclick = () => window.backstage?.('tab-news');
   if ($('#dEdit')) $('#dEdit').onclick = () => window.backstage?.('tab-settings');
   $('#ft').innerHTML = `<div class="foot">
       <div><div class="name">Howl K. Ren</div><p class="muted">${esc(t('follow'))} · LuminaEther Official</p></div>
@@ -192,7 +192,7 @@ $('#drawer').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || b.dataset.act === 'menu') return;
   toggleDrawer(false);
   if (b.dataset.act === 'edit') window.backstage?.('tab-settings');
-  else if (isStaff()) window.backstage?.('tab-news'); else authDlg('login');
+  else if (isStaff()) window.backstage?.('tab-news');
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') toggleDrawer(false) });
 
@@ -201,7 +201,7 @@ let lastViewKey = '';
 const NICE_ERR = [
   [/email not confirmed/i, 'ยังไม่ได้ยืนยันอีเมล กรุณากดลิงก์ในอีเมลที่ได้รับ'],
   [/invalid login credentials/i, 'อีเมลหรือรหัสผ่านไม่ถูกต้อง (ถ้าเพิ่งสมัครและระบบเปิดยืนยันอีเมล ต้องกดลิงก์ในอีเมลก่อน)'],
-  [/database error saving new user|unexpected_failure/i, 'ระบบสร้างโปรไฟล์ไม่สำเร็จ ลองเปลี่ยนชื่อผู้ใช้แล้วสมัครใหม่อีกครั้ง'],
+  [/database error saving new user|unexpected_failure/i, 'ระบบสมัครสมาชิกยังไม่พร้อม (ฐานข้อมูลยังไม่ได้อัปเดต) กรุณาแจ้งทีมงานให้รัน supabase-ALL-IN-ONE.sql'],
   [/email rate limit|over_email_send_rate_limit/i, 'ระบบส่งอีเมลยืนยันเต็มชั่วคราว กรุณารอสักครู่แล้วลองใหม่ หรือแจ้งทีมงาน'],
   [/rate limit|too many|over_request_rate_limit|security purposes/i, 'ลองใหม่เร็วเกินไป รอสักครู่'],
   [/password.*(at least|short|weak|characters|easy)|weak_password/i, 'รหัสผ่านสั้นหรือง่ายเกินไป (ขั้นต่ำ 8 ตัวอักษร)'],
@@ -213,15 +213,21 @@ const NICE_ERR = [
 ];
 const niceErr = m => NICE_ERR.find(([r]) => r.test(String(m)))?.[1] || m;
 window.niceErr = niceErr;
+let formDirty = false;
+document.addEventListener('input', e => { if (e.target.closest?.('#view [data-keep]')) formDirty = true }, true);
+document.addEventListener('change', e => { if (e.target.closest?.('#view [data-keep]')) formDirty = true }, true);
 function render(anim) {
   const raw = route(), isProj = raw.startsWith('p/');
   let pid = ''; try { pid = decodeURIComponent(raw.slice(2)) } catch (e) { pid = '' }
   const id = isProj ? 'works' : raw.split('/')[0], m = menu().find(x => x.id === id) || CORE[0];
   renderShell(m.id);
   const el = $('#view');
-  const html = isProj ? window.VIEWS.project(pid) : (window.VIEWS?.[m.id] || (() => `<h2 class="sec">${esc(label(m))}</h2><div class="plate"><p style="white-space:pre-wrap">${esc(m.body || '')}</p></div>`))();
+  let html; try { html = isProj ? window.VIEWS.project(pid) : (window.VIEWS?.[m.id] || (() => `<h2 class="sec">${esc(label(m))}</h2><div class="plate"><p style="white-space:pre-wrap">${esc(m.body || '')}</p></div>`))(); } catch (err) { console.error(err); html = `<div class="plate"><h3>หน้านี้แสดงผลไม่สำเร็จ</h3><p class="muted">เกิดข้อผิดพลาดชั่วคราว ลองโหลดใหม่ หรือเปิดโหมดปลอดภัย</p><br><button class="btn pri" onclick="location.reload()">โหลดใหม่</button> <button class="btn" onclick="toggleSafe()">โหมดปลอดภัย</button></div>` }
   // data refreshes re-render often; only rebuild the page when its content actually changed (keeps the badge state stable)
   const key = raw + '|' + html;
+  if (anim) formDirty = false;
+  /* never rebuild a page while someone is filling in a form on it (realtime updates from other players used to wipe the text and the chosen photo) */
+  if (!anim && formDirty && el.querySelector('[data-keep]')) { toggleDrawer(false); return }
   if (anim || key !== lastViewKey) {
     el.innerHTML = html; lastViewKey = key;
     if (anim) { el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); SFX.page() }
