@@ -94,3 +94,5 @@ select option{background:#0a1024;color:#fff}
 .gb-img{display:flex;gap:10px;align-items:flex-start}.gb-imgc{flex:1;min-width:0}.gb-chk{display:flex;align-items:center;gap:8px}.gb-bar{margin-top:12px}
 
 .codebox .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.codebox{border-color:rgba(226,194,122,.5)}
+
+.sp-top nav a.has::after{content:'';display:inline-block;width:8px;height:8px;margin-left:4px;border-radius:50%;background:#6dffb2;box-shadow:0 0 8px #6dffb2}
