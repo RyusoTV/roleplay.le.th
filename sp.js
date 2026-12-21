@@ -124,7 +124,7 @@
       if (!key && done.every(Boolean)) cur = 4;
       const NM = ['สมัครปกติ', 'สร้างตัวละคร', 'ชำระเงิน', 'รับยศ'], RT = ['form', 'char', 'pay', 'join'];
       const bar = `<div class="steps4">${NM.map((n, i) => `<a class="snd ${cur === i + 1 ? 'on' : ''} ${done[i] ? 'done' : ''} ${open(i + 1) ? '' : 'lock'}" ${open(i + 1) ? `href="#samphatsara/apply/${RT[i]}"` : ''}><i>${done[i] ? '✓' : i + 1}</i><span>${n}</span></a>`).join('')}</div>`;
-      return head + seasonBar() + bar + [stepForm, stepChar, stepPay, stepJoin][cur - 1](a, ch, done) + staffPanel();
+      return head + seasonBar() + bar + codeBox(a) + [stepForm, stepChar, stepPay, stepJoin][cur - 1](a, ch, done) + staffPanel();
     },
     admin: () => isStaff() ? (window.spAdminView ? window.spAdminView() : '') : '<p class="muted">เฉพาะทีมงาน</p>',
     account: () => !S.me ? `<h1 class="sp-h">บัญชี</h1>${needLogin()}` : `<h1 class="sp-h">บัญชี</h1>${window.profileForm(S.me)}${myChars().length ? `<h3 style="margin:18px 0 8px">ตัวละครของฉัน</h3>${myChars().map(c => `<div class="plate"><div class="row"><b style="flex:1">${esc(c.nickname)} · ${esc(c.country)}${c.is_extra ? ' <small class="muted">(เพิ่มเติม)</small>' : ''}</b><span class="stat ${c.status}">${CST[c.status]}</span></div><div class="cta" style="margin-top:8px"><button class="btn sm snd" onclick="spChar(${c.id})">ข้อมูลตัวละคร</button><button class="btn sm pri snd" onclick="spCard(${c.id})">บัตรประชาชน</button></div></div>`).join('')}${canExtra() ? '<a class="btn sm snd" href="#samphatsara/apply/char-new">+ สร้างตัวละครเพิ่ม</a>' : ''}` : ''}<h3 style="margin:18px 0 8px">ใบสมัครของฉัน</h3>${SP.apps.filter(a => a.uid === S.uid).map(a => `<div class="plate"><span class="stat ${a.status}">${ST[a.status] || a.status}</span> <small class="muted">${esc(SP.seasons.find(s => s.id === a.season_id)?.name || '')} · ${dt(a.created_at)} · ${fmt(a.total)} บาท</small></div>`).join('') || '<p class="muted">ยังไม่มีใบสมัคร</p>'}`
@@ -176,7 +176,7 @@
     const qrp = safeUrl(S.cfg.sp_pay?.qr_promptpay) || 'qr-promptpay.webp', qrt = safeUrl(S.cfg.sp_pay?.qr_truemoney) || 'qr-truemoney.webp';
     return `<div class="plate" data-keep><h3>3) เลือกรายการที่ต้องจ่าย</h3><p class="muted" style="font-size:13px">ติ๊กเฉพาะรายการที่ต้องการ ระบบคำนวณยอดให้อัตโนมัติ</p>${ITEMS.map(([k, l]) => `<label class="it"><input type="checkbox" data-k="${k}" ${a.items?.[k] ? 'checked' : ''} onchange="spTotal()"><span>${l}</span><b>${fmt(pr[k])} บาท</b></label>`).join('')}<div class="it" id="rowbase" hidden><span>ราคาเต็ม</span><b id="base"></b></div><div class="it tot"><span>ยอดที่ต้องจ่าย</span><b id="tot">0 บาท</b></div></div>
       ${roles.length ? `<div class="plate" data-keep><h3>เลือกบทบาท</h3><p class="muted" style="font-size:13px">บทบาทที่มีไอคอนกุญแจต้องใช้โค้ดบทบาทพิเศษ</p><div class="rolegrid">${roles.map(r => { const left = r.capacity == null ? null : r.capacity - r.taken, full = left !== null && left <= 0; return `<label class="rolec ${full ? 'full' : ''}"><input type="radio" name="role" value="${r.id}" data-full="${full ? 1 : 0}" data-special="${r.special ? 1 : 0}" ${a.role_id === r.id ? 'checked' : ''} ${full || r.special ? 'disabled' : ''} onchange="spTotal()"><span class="rp" style="${safeUrl(r.img) ? `background-image:url('${safeUrl(r.img)}')` : ''}"></span><b>${r.special ? '🔒 ' : ''}${esc(r.name)}</b><small>${esc(r.description || '')}</small><em>${full ? 'เต็มแล้ว' : left === null ? 'ไม่จำกัดที่นั่ง' : `เหลือ ${left}/${r.capacity}`}</em></label>` }).join('')}</div></div>` : ''}
-      <div class="plate" data-keep><h3>มีโค้ดไหม?</h3><div class="row"><input id="cc" placeholder="กรอกโค้ด" maxlength="32" autocapitalize="characters" style="text-transform:uppercase;flex:1" data-noup="1" oninput="spCodeClear()"><button class="btn snd" type="button" onclick="spCheckCode()">ใช้โค้ด</button></div><div id="codeRes" class="muted" style="margin-top:6px"></div></div>
+      <div class="plate" data-keep><h3>มีโค้ดไหม?</h3><div class="row"><input id="cc" placeholder="กรอกโค้ด" maxlength="32" autocapitalize="characters" autocomplete="off" value="${esc(SP.code?.code || '')}" style="text-transform:uppercase;flex:1" data-noup="1" oninput="spCodeClear()" onkeydown="if(event.key==='Enter')spCheckCode()"><button class="btn snd" type="button" onclick="spCheckCode()">ใช้โค้ด</button></div><div id="codeRes" class="muted" style="margin-top:6px">${codeRes(SP.code)}</div></div>
       <div class="plate"><h3>ช่องทางการชำระเงิน</h3><div class="pm"><label class="snd"><input type="radio" name="pm" value="promptpay" ${m === 'promptpay' ? 'checked' : ''} onchange="spPm()"><span>พร้อมเพย์ (Thai QR)</span></label><label class="snd"><input type="radio" name="pm" value="truemoney" ${m === 'truemoney' ? 'checked' : ''} onchange="spPm()"><span>TrueMoney Wallet</span></label></div>
         <div id="pm-promptpay" class="pmb"><img class="qr" src="${esc(qrp)}" alt="Thai QR PromptPay"><p class="muted" style="font-size:13px">สแกนจ่ายด้วยแอปธนาคารใดก็ได้ ตามยอดที่ต้องจ่าย</p></div>
         <div id="pm-truemoney" class="pmb"><img class="qr" src="${esc(qrt)}" alt="TrueMoney QR"><p class="muted" style="font-size:13px">สแกนจ่ายด้วย TrueMoney Wallet หรือสร้างซองของขวัญแล้ววางลิงก์ด้านล่าง</p><input id="gl" placeholder="(ไม่บังคับ) https://gift.truemoney.com/campaign/?v=..." value="${esc(a.gift_link || '')}" data-noup="1"></div>
@@ -208,6 +208,7 @@
   window.initSP = id => {
     if (id !== 'samphatsara') return;
     if (sub() === 'lottery' && SP.lot[0] && SP.seen !== SP.lot[0].id) { SP.seen = SP.lot[0].id; document.querySelectorAll('.reel').forEach((el, i) => spin(el, i)) }
+    if (sub() === 'apply') restoreCode();
     if (sub() === 'apply' && step() === 'pay') { window.spTotal(); window.spPm() }
     if (sub() === 'admin') window.spAdminInit?.()
     if (sub() === 'apply' && (step() === 'char' || !step())) tilt();
@@ -235,16 +236,25 @@
       if (c?.kind === 'role') r.checked = open; else if (r.disabled) r.checked = false;
     });
   };
-  window.spCodeClear = () => { if (SP.code) { SP.code = null; const r = $('#codeRes'); if (r) r.textContent = ''; window.spTotal() } };
-  window.spCheckCode = async () => {
-    const code = ($('#cc')?.value || '').trim().toUpperCase(), res = $('#codeRes'); if (!code) return;
+  const codeText = c => ({ discount: `ลดราคา ${c.percent}%`, free_all: 'ไม่ต้องจ่ายค่าต่างๆ', free_addon: 'แอดออนฟรี', free_server: 'ไม่ต้องจ่ายค่าเซิร์ฟ', role: `ใช้บทบาทพิเศษ: ${c.role_name || ''}` }[c.kind] || '');
+  const codeRes = c => c ? `<span class="ok">✓ ใช้โค้ด ${esc(c.code)} ได้: ${esc(codeText(c))}</span>` : '';
+  const paintCode = () => { ['', '0'].forEach(x => { const r = $('#codeRes' + x), i = $('#cc' + x); if (r && SP.code) r.innerHTML = codeRes(SP.code); if (i && SP.code) i.value = SP.code.code }) };
+  window.spCodeClear = (x = '') => { if (SP.code) { SP.code = null; try { sessionStorage.removeItem('sp_code') } catch (e) {} ['', '0'].forEach(y => { const r = $('#codeRes' + y), i = $('#cc' + y); if (r) r.textContent = ''; if (i && y !== x) i.value = '' }); window.spTotal() } };
+  window.spCheckCode = async (x = '') => {
+    const code = ($('#cc' + x)?.value || '').trim().toUpperCase(), res = $('#codeRes' + x); if (!code) return bad('กรอกโค้ดก่อน');
     const { data, error } = await sb.rpc('sp_check_code', { p_code: code });
     if (error) { SP.code = null; res.innerHTML = `<span class="err">${esc(serr(error.message))}</span>`; return }
     if (!data?.ok) { SP.code = null; res.innerHTML = `<span class="err">${esc(data?.msg || 'โค้ดไม่ถูกต้อง')}</span>`; window.spTotal(); return }
-    SP.code = { ...data, code };
-    const T = { discount: `ลดราคา ${data.percent}%`, free_all: 'ไม่ต้องจ่ายค่าต่างๆ', free_addon: 'แอดออนฟรี', free_server: 'ไม่ต้องจ่ายค่าเซิร์ฟ', role: `ใช้บทบาทพิเศษ: ${data.role_name || ''}` }[data.kind];
-    res.innerHTML = `<span class="ok">✓ ใช้โค้ดได้: ${esc(T)}</span>`; window.spTotal(); SFX.ok?.();
+    SP.code = { ...data, code }; try { sessionStorage.setItem('sp_code', code) } catch (e) {}
+    paintCode(); window.spTotal(); SFX.ok?.(); toast('ใช้โค้ดได้: ' + codeText(SP.code));
   };
+  /* a code typed earlier in this tab is re-checked quietly when the apply page opens */
+  const restoreCode = async () => {
+    if (SP.code || !S.me) return; let c = ''; try { c = sessionStorage.getItem('sp_code') || '' } catch (e) {} if (!c) return;
+    const { data } = await sb.rpc('sp_check_code', { p_code: c }); if (data?.ok) { SP.code = { ...data, code: c }; paintCode(); window.spTotal() }
+  };
+  const codeBox = a => (a && ['pending', 'approved'].includes(a.status)) || step() === 'pay' ? '' :
+    `<div class="plate codebox" data-keep><div class="row"><label for="cc0" style="flex:none;margin:0"><b>🎟 มีโค้ดไหม?</b></label><input id="cc0" placeholder="กรอกโค้ดที่นี่" maxlength="32" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;flex:1;min-width:120px" data-noup="1" oninput="spCodeClear('0')" onkeydown="if(event.key==='Enter')spCheckCode('0')"><button class="btn pri snd" type="button" onclick="spCheckCode('0')">ใช้โค้ด</button></div><div id="codeRes0" class="muted" style="margin-top:6px">${codeRes(SP.code)}</div></div>`;
 
   window.spPm = () => { const m = document.querySelector('input[name=pm]:checked')?.value || 'promptpay'; ['promptpay', 'truemoney'].forEach(k => { const e = $('#pm-' + k); if (e) e.hidden = k !== m }) };
   window.spCheck = () => {

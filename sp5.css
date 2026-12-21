@@ -92,3 +92,5 @@ select option{background:#0a1024;color:#fff}
 .gb-ih{display:flex;align-items:center;gap:6px;margin-bottom:6px}.gb-sp{flex:1}.gb-f{margin:8px 0}.gb-f>label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
 .gb input[type=text],.gb input[type=url],.gb input[type=number],.gb input[type=datetime-local],.gb select,.gb textarea{width:100%}
 .gb-img{display:flex;gap:10px;align-items:flex-start}.gb-imgc{flex:1;min-width:0}.gb-chk{display:flex;align-items:center;gap:8px}.gb-bar{margin-top:12px}
+
+.codebox .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.codebox{border-color:rgba(226,194,122,.5)}
