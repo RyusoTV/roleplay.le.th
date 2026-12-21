@@ -44,7 +44,7 @@
     ]);
   }
 
-  const NAV = [['home', 'หน้าหลัก', 'home'], ['info', 'ข้อมูล', 'info'], ['chars', 'ตัวละคร', 'user'], ['lottery', 'ลอตเตอรี่', 'trophy'], ['apply', 'สมัคร', 'pad'], ['account', 'บัญชี', 'user'], ['back', 'กลับ', 'globe']];
+  const NAV = [['home', 'หน้าหลัก', 'home'], ['info', 'ข้อมูล', 'info'], ['rules', 'กฎระเบียบ', 'book'], ['chars', 'ตัวละคร', 'user'], ['lottery', 'ลอตเตอรี่', 'trophy'], ['apply', 'สมัคร', 'pad'], ['account', 'บัญชี', 'user'], ['back', 'กลับ', 'globe']];
   const navList = () => { const n = [...NAV]; if (isStaff()) n.splice(n.length - 2, 0, ['admin', 'หลังบ้าน', 'gear']); return n };
   /* code field: always shown in the header on every Samphatsara page (id suffix T; the typed text survives a background re-render via SP.draft) */
   const topCode = () => `<div class="sp-code ${SP.code ? 'ok' : ''}" role="group" aria-label="กรอกโค้ด"><div class="sp-code-in">${ic('star')}<input id="ccT" aria-label="กรอกโค้ด" placeholder="กรอกโค้ด" maxlength="32" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" value="${esc(SP.code ? SP.code.code : SP.draft || '')}" data-noup="1" oninput="spCodeClear('T');SP.draft=this.value" onkeydown="if(event.key==='Enter')spCheckCode('T')" onfocus="SP.tf=1" onblur="setTimeout(()=>{if(document.body.contains(this))SP.tf=0})"><button class="btn pri sm snd" type="button" onclick="spCheckCode('T')">ใช้โค้ด</button></div><div id="codeResT" class="sp-code-res" role="status" aria-live="polite">${codeRes(SP.code)}</div></div>`;
@@ -128,6 +128,7 @@
       const bar = `<div class="steps4">${NM.map((n, i) => `<a class="snd ${cur === i + 1 ? 'on' : ''} ${done[i] ? 'done' : ''} ${open(i + 1) ? '' : 'lock'}" ${open(i + 1) ? `href="#samphatsara/apply/${RT[i]}"` : ''}><i>${done[i] ? '✓' : i + 1}</i><span>${n}</span></a>`).join('')}</div>`;
       return head + seasonBar() + bar + [stepForm, stepChar, stepPay, stepJoin][cur - 1](a, ch, done) + staffPanel();
     },
+    rules: () => window.spRulesView ? window.spRulesView() : '',
     admin: () => isStaff() ? (window.spAdminView ? window.spAdminView() : '') : '<p class="muted">เฉพาะทีมงาน</p>',
     account: () => !S.me ? `<h1 class="sp-h">บัญชี</h1>${needLogin()}` : `<h1 class="sp-h">บัญชี</h1>${window.profileForm(S.me)}${myChars().length ? `<h3 style="margin:18px 0 8px">ตัวละครของฉัน</h3>${myChars().map(c => `<div class="plate"><div class="row"><b style="flex:1">${esc(c.nickname)} · ${esc(c.country)}${c.is_extra ? ' <small class="muted">(เพิ่มเติม)</small>' : ''}</b><span class="stat ${c.status}">${CST[c.status]}</span></div><div class="cta" style="margin-top:8px"><button class="btn sm snd" onclick="spChar(${c.id})">ข้อมูลตัวละคร</button><button class="btn sm pri snd" onclick="spCard(${c.id})">บัตรประชาชน</button></div></div>`).join('')}${canExtra() ? '<a class="btn sm snd" href="#samphatsara/apply/char-new">+ สร้างตัวละครเพิ่ม</a>' : ''}` : ''}<h3 style="margin:18px 0 8px">ใบสมัครของฉัน</h3>${SP.apps.filter(a => a.uid === S.uid).map(a => `<div class="plate"><span class="stat ${a.status}">${ST[a.status] || a.status}</span> <small class="muted">${esc(SP.seasons.find(s => s.id === a.season_id)?.name || '')} · ${dt(a.created_at)} · ${fmt(a.total)} บาท</small></div>`).join('') || '<p class="muted">ยังไม่มีใบสมัคร</p>'}`
   };
