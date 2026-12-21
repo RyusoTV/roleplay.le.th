@@ -3,9 +3,9 @@
   const RM2 = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const FORM = 'https://forms.gle/kNVQq5KTPpMBdqDF7', DISCORD = 'https://discord.gg/dAXJ7SY8eE';
   const COUNTRIES = ['LUMENVALE', 'AURORIS', 'VALMORA', 'DRAKOR', 'SEREI', 'NOCTERRA', 'FROSTHOLD'];
-  const SP = window.SP = { posts: [], lot: [], apps: [], chars: [], ids: [], seasons: [], seen: 0, cf: '', q: '' };
+  const SP = window.SP = { posts: [], lot: [], apps: [], chars: [], ids: [], seasons: [], prices: [], roles: [], codes: [], code: null, seen: 0, cf: '', q: '' };
   const parts = () => route().split('/'), sub = () => parts()[1] || 'home', step = () => parts()[2] || '';
-  const PR = () => { const base = { server: 20, skill: 10, addon_shop: 10, addon_ai: 15 }, o = S.cfg.sp_pay?.prices; return o && o.v === 5 ? { ...base, ...o } : base };
+  const PR = () => { const base = { server: 20, skill: 10, addon_shop: 10, addon_ai: 15 }; (SP.prices || []).forEach(p => { if (p.key in base) base[p.key] = +p.amount }); return base };
   const ITEMS = [['server', 'ค่าเซิร์ฟ', ''], ['skill', 'ค่าสกิล', ''], ['addon_shop', 'ค่าแอดออนพลัง / อาวุธ (ของร้าน)', ''], ['addon_ai', 'ค่าแอดออนพลัง / อาวุธ (ใช้ AI ทำ)', '']];
   const ILABEL = Object.fromEntries([...ITEMS.map(([k, l]) => [k, l]), ['addon', 'ค่าแอดออน']]);
   const PZ = () => ({ unit: 'เหรียญ', p1: 1000000, p2: 500000, p3: 100000, f3: 20000, f2: 10000, l3: 20000, l2: 5000, ...(S.cfg.sp_prize || {}) });
@@ -22,7 +22,7 @@
   const ST = { form: 'ส่งฟอร์มแล้ว · รอชำระเงิน', pending: 'รอทีมงานตรวจสอบ', approved: 'อนุมัติแล้ว', rejected: 'ไม่อนุมัติ' };
   const CST = { pending: 'รออนุมัติ', approved: 'อนุมัติแล้ว', rejected: 'ไม่ผ่าน' };
   const needLogin = () => `<div class="plate"><p>ต้องเข้าสู่ระบบก่อนจึงจะใช้งานส่วนนี้ได้</p><br><button class="btn pri snd" onclick="authDlg('login')">${ic('user')}${t('login')}</button></div>`;
-  const SERR = [[/apply first/i, 'ต้องสมัครซีซั่นนี้ให้เสร็จ (ส่งชำระเงินแล้ว) ก่อน จึงจะสร้างตัวละครเพิ่มได้'], [/too many characters/i, 'สร้างตัวละครได้ไม่เกิน 10 ตัว'], [/READ_FILE|could not be read|NotReadable|permission problems/i, 'อ่านไฟล์ภาพไม่ได้ (มือถือบล็อกการเข้าถึงไฟล์) กรุณากดเลือกภาพใหม่จากแกลเลอรีหรือโฟลเดอร์ Downloads อีกครั้ง ถ้ายังไม่ได้ให้แคปหน้าจอภาพนั้นแล้วเลือกภาพแคป'], [/database error saving new user/i, 'ระบบสมัครสมาชิกยังไม่พร้อม ทีมงานต้องรัน supabase-ALL-IN-ONE.sql'], [/season full/i, 'ซีซั่นนี้เต็มแล้ว (ครบจำนวนที่รับ) กรุณารอซีซั่นหน้า'], [/registration closed|season closed/i, 'ตอนนี้ยังไม่เปิดรับสมัคร'], [/create character first/i, 'ต้องสร้างตัวละครก่อนชำระเงิน'], [/slow down/i, 'ลองใหม่เร็วเกินไป รอสักครู่'], [/complete payment first/i, 'ต้องชำระเงินก่อน'], [/not allowed/i, 'ไม่ได้รับอนุญาต'], [/staff only/i, 'เฉพาะทีมงาน'], [/null value|not-null/i, 'ข้อมูลไม่ครบ กรุณาตรวจสอบทุกช่องแล้วลองใหม่'], [/duplicate key|sp_apply_uid_season/i, 'คุณสมัครซีซั่นนี้ไปแล้ว'], [/check constraint|sp_apply_total_chk|sp_char_chk/i, 'ข้อมูลบางช่องไม่อยู่ในช่วงที่ระบบรับได้ กรุณาตรวจสอบอีกครั้ง'], [/invalid input syntax/i, 'รูปแบบข้อมูลไม่ถูกต้อง (อายุ ส่วนสูง น้ำหนัก ต้องเป็นตัวเลข)'], [/row-level security/i, 'ไม่มีสิทธิ์ทำรายการนี้ (ถ้าเพิ่งอัปเดตระบบ ให้รัน supabase-v8-multi-char.sql)'], [/sp_characters|sp_seasons|schema cache|does not exist/i, 'ฐานข้อมูลยังไม่ได้อัปเดต กรุณารัน supabase-v5-samphatsara.sql']];
+  const SERR = [[/sp_prices|sp_roles|sp_codes|sp_role_stats|sp_submit_payment|sp_check_code/i, 'ฐานข้อมูลยังไม่ได้อัปเดต กรุณารัน supabase-v9-codes-roles.sql'], [/apply first/i, 'ต้องสมัครซีซั่นนี้ให้เสร็จ (ส่งชำระเงินแล้ว) ก่อน จึงจะสร้างตัวละครเพิ่มได้'], [/too many characters/i, 'สร้างตัวละครได้ไม่เกิน 10 ตัว'], [/READ_FILE|could not be read|NotReadable|permission problems/i, 'อ่านไฟล์ภาพไม่ได้ (มือถือบล็อกการเข้าถึงไฟล์) กรุณากดเลือกภาพใหม่จากแกลเลอรีหรือโฟลเดอร์ Downloads อีกครั้ง ถ้ายังไม่ได้ให้แคปหน้าจอภาพนั้นแล้วเลือกภาพแคป'], [/database error saving new user/i, 'ระบบสมัครสมาชิกยังไม่พร้อม ทีมงานต้องรัน supabase-ALL-IN-ONE.sql'], [/season full/i, 'ซีซั่นนี้เต็มแล้ว (ครบจำนวนที่รับ) กรุณารอซีซั่นหน้า'], [/registration closed|season closed/i, 'ตอนนี้ยังไม่เปิดรับสมัคร'], [/create character first/i, 'ต้องสร้างตัวละครก่อนชำระเงิน'], [/slow down/i, 'ลองใหม่เร็วเกินไป รอสักครู่'], [/complete payment first/i, 'ต้องชำระเงินก่อน'], [/not allowed/i, 'ไม่ได้รับอนุญาต'], [/staff only/i, 'เฉพาะทีมงาน'], [/null value|not-null/i, 'ข้อมูลไม่ครบ กรุณาตรวจสอบทุกช่องแล้วลองใหม่'], [/duplicate key|sp_apply_uid_season/i, 'คุณสมัครซีซั่นนี้ไปแล้ว'], [/check constraint|sp_apply_total_chk|sp_char_chk/i, 'ข้อมูลบางช่องไม่อยู่ในช่วงที่ระบบรับได้ กรุณาตรวจสอบอีกครั้ง'], [/invalid input syntax/i, 'รูปแบบข้อมูลไม่ถูกต้อง (อายุ ส่วนสูง น้ำหนัก ต้องเป็นตัวเลข)'], [/row-level security/i, 'ไม่มีสิทธิ์ทำรายการนี้ (ถ้าเพิ่งอัปเดตระบบ ให้รัน supabase-v8-multi-char.sql)'], [/sp_characters|sp_seasons|schema cache|does not exist/i, 'ฐานข้อมูลยังไม่ได้อัปเดต กรุณารัน supabase-v5-samphatsara.sql']];
   const serr = m => SERR.find(([r]) => r.test(String(m)))?.[1] || (window.niceErr ? niceErr(m) : String(m));
 
   /* ---------- data: loaded together with the main site data ---------- */
@@ -31,18 +31,22 @@
   async function loadSP() {
     if (!sb) return;
     const g = async q => { try { const r = await q; return r.error ? [] : r.data || [] } catch (e) { return [] } };
-    [SP.posts, SP.lot, SP.apps, SP.seasons, SP.chars, SP.ids] = await Promise.all([
+    [SP.posts, SP.lot, SP.apps, SP.seasons, SP.chars, SP.ids, SP.prices, SP.roles, SP.codes] = await Promise.all([
       g(sb.from('sp_posts').select('*').order('created_at', { ascending: false }).limit(30)),
       g(sb.from('sp_lottery').select('*').order('id', { ascending: false }).limit(20)),
       S.uid ? g(sb.from('sp_apply').select('*').order('id', { ascending: false }).limit(1000)) : [],
       g(sb.rpc('sp_season_stats')),
       g(sb.from('sp_characters').select('*').order('id', { ascending: true }).limit(1000)),
-      S.uid ? g(sb.from('sp_card_ids').select('*').limit(1000)) : []
+      S.uid ? g(sb.from('sp_card_ids').select('*').limit(1000)) : [],
+      g(sb.from('sp_prices').select('*')),
+      g(sb.rpc('sp_role_stats')),
+      isStaff() ? g(sb.from('sp_codes').select('*').order('id', { ascending: false }).limit(500)) : []
     ]);
   }
 
   const NAV = [['home', 'หน้าหลัก', 'home'], ['info', 'ข้อมูล', 'info'], ['chars', 'ตัวละคร', 'user'], ['lottery', 'ลอตเตอรี่', 'trophy'], ['apply', 'สมัคร', 'pad'], ['account', 'บัญชี', 'user'], ['back', 'กลับ', 'globe']];
-  const shell = (s, body) => `<div class="sp"><header class="sp-top"><div class="sp-logo"><img src="sp-wordmark.webp" alt="SAMPHATSARA"></div><nav aria-label="Samphatsara">${NAV.map(([k, l, i]) => `<a class="snd ${k === s ? 'on' : ''}" href="${k === 'back' ? '#home' : '#samphatsara' + (k === 'home' ? '' : '/' + k)}">${ic(i)}<span>${l}</span></a>`).join('')}</nav></header>${body}</div>`;
+  const navList = () => { const n = [...NAV]; if (isStaff()) n.splice(n.length - 2, 0, ['admin', 'หลังบ้าน', 'gear']); return n };
+  const shell = (s, body) => `<div class="sp"><header class="sp-top"><div class="sp-logo"><img src="sp-wordmark.webp" alt="SAMPHATSARA"></div><nav aria-label="Samphatsara">${navList().map(([k, l, i]) => `<a data-k="${k}" class="snd ${k === s ? 'on' : ''}" href="${k === 'back' ? '#home' : '#samphatsara' + (k === 'home' ? '' : '/' + k)}">${ic(i)}<span>${l}</span></a>`).join('')}</nav></header>${body}</div>`;
   const seasonBar = () => {
     const s = season();
     if (!s) return `<div class="plate sp-season closed"><div class="row"><b>ยังไม่เปิดรับสมัคร</b></div><p class="muted">รอทีมงานเปิดรับซีซั่นถัดไป</p></div>`;
@@ -122,6 +126,7 @@
       const bar = `<div class="steps4">${NM.map((n, i) => `<a class="snd ${cur === i + 1 ? 'on' : ''} ${done[i] ? 'done' : ''} ${open(i + 1) ? '' : 'lock'}" ${open(i + 1) ? `href="#samphatsara/apply/${RT[i]}"` : ''}><i>${done[i] ? '✓' : i + 1}</i><span>${n}</span></a>`).join('')}</div>`;
       return head + seasonBar() + bar + [stepForm, stepChar, stepPay, stepJoin][cur - 1](a, ch, done) + staffPanel();
     },
+    admin: () => isStaff() ? (window.spAdminView ? window.spAdminView() : '') : '<p class="muted">เฉพาะทีมงาน</p>',
     account: () => !S.me ? `<h1 class="sp-h">บัญชี</h1>${needLogin()}` : `<h1 class="sp-h">บัญชี</h1>${window.profileForm(S.me)}${myChars().length ? `<h3 style="margin:18px 0 8px">ตัวละครของฉัน</h3>${myChars().map(c => `<div class="plate"><div class="row"><b style="flex:1">${esc(c.nickname)} · ${esc(c.country)}${c.is_extra ? ' <small class="muted">(เพิ่มเติม)</small>' : ''}</b><span class="stat ${c.status}">${CST[c.status]}</span></div><div class="cta" style="margin-top:8px"><button class="btn sm snd" onclick="spChar(${c.id})">ข้อมูลตัวละคร</button><button class="btn sm pri snd" onclick="spCard(${c.id})">บัตรประชาชน</button></div></div>`).join('')}${canExtra() ? '<a class="btn sm snd" href="#samphatsara/apply/char-new">+ สร้างตัวละครเพิ่ม</a>' : ''}` : ''}<h3 style="margin:18px 0 8px">ใบสมัครของฉัน</h3>${SP.apps.filter(a => a.uid === S.uid).map(a => `<div class="plate"><span class="stat ${a.status}">${ST[a.status] || a.status}</span> <small class="muted">${esc(SP.seasons.find(s => s.id === a.season_id)?.name || '')} · ${dt(a.created_at)} · ${fmt(a.total)} บาท</small></div>`).join('') || '<p class="muted">ยังไม่มีใบสมัคร</p>'}`
   };
 
@@ -161,17 +166,21 @@
   }
 
   /* ---------- apply: step 3 · payment ---------- */
+  const slipNeeded = () => { const t = window.spCalc(); return t.total > 0 };
   function stepPay(a) {
-    const pr = PR();
+    const pr = PR(), roleOf = id => SP.roles.find(r => r.id === id);
     if (['pending', 'approved'].includes(a.status)) {
-      return `<div class="plate"><div class="row"><h3 style="flex:1">ชำระเงิน</h3><span class="stat ${a.status}">${ST[a.status]}</span></div>${Object.keys(a.items || {}).map(k => `<div class="it"><span>${esc(ILABEL[k] || k)}</span><b>${fmt(pr[k])} บาท</b></div>`).join('')}<div class="it"><span>รวมทั้งหมด</span><b>${fmt(a.total)} บาท</b></div><p class="muted" style="margin:8px 0">ช่องทาง: ${a.method === 'truemoney' ? 'TrueMoney' : 'พร้อมเพย์'}</p><a class="btn pri snd" href="#samphatsara/apply/join">ถัดไป · รับยศ</a></div>`;
+      return `<div class="plate"><div class="row"><h3 style="flex:1">ชำระเงิน</h3><span class="stat ${a.status}">${ST[a.status]}</span></div>${Object.keys(a.items || {}).map(k => `<div class="it"><span>${esc(ILABEL[k] || k)}</span><b>${fmt(pr[k])} บาท</b></div>`).join('')}${a.role_id ? `<div class="it"><span>บทบาท</span><b>${esc(roleOf(a.role_id)?.name || '')}</b></div>` : ''}${a.code_id ? '<div class="it"><span>โค้ด</span><b>ใช้โค้ดแล้ว</b></div>' : ''}<div class="it"><span>รวมทั้งหมด</span><b>${fmt(a.total)} บาท</b></div><p class="muted" style="margin:8px 0">ช่องทาง: ${a.method === 'truemoney' ? 'TrueMoney' : 'พร้อมเพย์'}</p><a class="btn pri snd" href="#samphatsara/apply/join">ถัดไป · รับยศ</a></div>`;
     }
-    const m = a.method || 'promptpay';
-    return `<div class="plate" data-keep><h3>3) เลือกรายการที่ต้องจ่าย</h3><p class="muted" style="font-size:13px">ติ๊กเฉพาะรายการที่ต้องการ ระบบคำนวณยอดให้อัตโนมัติ</p>${ITEMS.map(([k, l]) => `<label class="it"><input type="checkbox" data-k="${k}" ${a.items?.[k] ? 'checked' : ''} onchange="spTotal()"><span>${l}</span><b>${fmt(pr[k])} บาท</b></label>`).join('')}<div class="it tot"><span>รวมทั้งหมด</span><b id="tot">0 บาท</b></div></div>
+    const m = a.method || 'promptpay', roles = SP.roles.filter(r => r.season_id === a.season_id);
+    const qrp = safeUrl(S.cfg.sp_pay?.qr_promptpay) || 'qr-promptpay.webp', qrt = safeUrl(S.cfg.sp_pay?.qr_truemoney) || 'qr-truemoney.webp';
+    return `<div class="plate" data-keep><h3>3) เลือกรายการที่ต้องจ่าย</h3><p class="muted" style="font-size:13px">ติ๊กเฉพาะรายการที่ต้องการ ระบบคำนวณยอดให้อัตโนมัติ</p>${ITEMS.map(([k, l]) => `<label class="it"><input type="checkbox" data-k="${k}" ${a.items?.[k] ? 'checked' : ''} onchange="spTotal()"><span>${l}</span><b>${fmt(pr[k])} บาท</b></label>`).join('')}<div class="it" id="rowbase" hidden><span>ราคาเต็ม</span><b id="base"></b></div><div class="it tot"><span>ยอดที่ต้องจ่าย</span><b id="tot">0 บาท</b></div></div>
+      ${roles.length ? `<div class="plate" data-keep><h3>เลือกบทบาท</h3><p class="muted" style="font-size:13px">บทบาทที่มีไอคอนกุญแจต้องใช้โค้ดบทบาทพิเศษ</p><div class="rolegrid">${roles.map(r => { const left = r.capacity == null ? null : r.capacity - r.taken, full = left !== null && left <= 0; return `<label class="rolec ${full ? 'full' : ''}"><input type="radio" name="role" value="${r.id}" data-full="${full ? 1 : 0}" data-special="${r.special ? 1 : 0}" ${a.role_id === r.id ? 'checked' : ''} ${full || r.special ? 'disabled' : ''} onchange="spTotal()"><span class="rp" style="${safeUrl(r.img) ? `background-image:url('${safeUrl(r.img)}')` : ''}"></span><b>${r.special ? '🔒 ' : ''}${esc(r.name)}</b><small>${esc(r.description || '')}</small><em>${full ? 'เต็มแล้ว' : left === null ? 'ไม่จำกัดที่นั่ง' : `เหลือ ${left}/${r.capacity}`}</em></label>` }).join('')}</div></div>` : ''}
+      <div class="plate" data-keep><h3>มีโค้ดไหม?</h3><div class="row"><input id="cc" placeholder="กรอกโค้ด" maxlength="32" autocapitalize="characters" style="text-transform:uppercase;flex:1" data-noup="1" oninput="spCodeClear()"><button class="btn snd" type="button" onclick="spCheckCode()">ใช้โค้ด</button></div><div id="codeRes" class="muted" style="margin-top:6px"></div></div>
       <div class="plate"><h3>ช่องทางการชำระเงิน</h3><div class="pm"><label class="snd"><input type="radio" name="pm" value="promptpay" ${m === 'promptpay' ? 'checked' : ''} onchange="spPm()"><span>พร้อมเพย์ (Thai QR)</span></label><label class="snd"><input type="radio" name="pm" value="truemoney" ${m === 'truemoney' ? 'checked' : ''} onchange="spPm()"><span>TrueMoney Wallet</span></label></div>
-        <div id="pm-promptpay" class="pmb"><img class="qr" src="qr-promptpay.webp" alt="Thai QR PromptPay"><p class="muted" style="font-size:13px">สแกนจ่ายด้วยแอปธนาคารใดก็ได้ ตามยอดรวมด้านบน</p></div>
-        <div id="pm-truemoney" class="pmb"><img class="qr" src="qr-truemoney.webp" alt="TrueMoney QR"><p class="muted" style="font-size:13px">สแกนจ่ายด้วย TrueMoney Wallet หรือสร้างซองของขวัญแล้ววางลิงก์ด้านล่าง</p><input id="gl" placeholder="(ไม่บังคับ) https://gift.truemoney.com/campaign/?v=..." value="${esc(a.gift_link || '')}"></div>
-        <label for="ps">แนบสลิปการโอน</label><input id="ps" type="file" accept="image/png,image/jpeg,image/webp" onchange="spPick(this)"><p class="muted" style="font-size:12px">PNG / JPG / WEBP ไม่เกิน 5 MB</p></div>
+        <div id="pm-promptpay" class="pmb"><img class="qr" src="${esc(qrp)}" alt="Thai QR PromptPay"><p class="muted" style="font-size:13px">สแกนจ่ายด้วยแอปธนาคารใดก็ได้ ตามยอดที่ต้องจ่าย</p></div>
+        <div id="pm-truemoney" class="pmb"><img class="qr" src="${esc(qrt)}" alt="TrueMoney QR"><p class="muted" style="font-size:13px">สแกนจ่ายด้วย TrueMoney Wallet หรือสร้างซองของขวัญแล้ววางลิงก์ด้านล่าง</p><input id="gl" placeholder="(ไม่บังคับ) https://gift.truemoney.com/campaign/?v=..." value="${esc(a.gift_link || '')}" data-noup="1"></div>
+        <label for="ps">แนบสลิปการโอน <span id="slipnote" class="muted"></span></label><input id="ps" type="file" accept="image/png,image/jpeg,image/webp" onchange="spPick(this)"><p class="muted" style="font-size:12px">PNG / JPG / WEBP ไม่เกิน 5 MB</p></div>
       ${S.cfg.sp_pay?.note ? `<p class="muted">${esc(S.cfg.sp_pay.note)}</p>` : ''}<button class="btn pri snd" id="b3" onclick="spSendPay()">ส่งการชำระเงิน</button><p class="err" id="err"></p>`;
   }
 
@@ -185,13 +194,9 @@
   /* ---------- staff panel (season control + applications) ---------- */
   function staffPanel() {
     if (!isStaff()) return '';
-    const s = season(), sid = s?.id || SP.seasons[0]?.id, list = SP.apps.filter(a => a.season_id === sid);
-    return `<h2 class="sp-h">ทีมงาน · จัดการซีซั่น</h2><div class="plate"><p>${s ? `ซีซั่นปัจจุบัน: <b>${esc(s.name)}</b> (${s.taken}/${s.capacity}) <button class="btn sm snd" onclick="spEditSeason(${s.id})">แก้ไขชื่อ</button>` : 'ตอนนี้ไม่มีซีซั่นที่เปิดรับ'}</p><p class="muted" style="font-size:13px">เมื่อเปิดซีซั่นใหม่ ระบบสมัครจะรีเซ็ตทั้งหมด แต่ตัวละครเก่ายังอยู่ และข้อมูลซีซั่นเก่าจะถูกบันทึกไว้ในหน้าข้อมูล</p>
-      <div class="cta" style="margin-top:8px"><button class="btn pri snd" onclick="spSeasonDlg()">${ic('plus')}เปิดรับซีซั่นใหม่</button>${s ? '<button class="btn snd" onclick="spCloseSeason()">ปิดรับสมัคร</button>' : ''}</div></div>
-      <h3 style="margin:14px 0 8px">ใบสมัคร ${esc(SP.seasons.find(x => x.id === sid)?.name || '')}</h3>${list.map(a => { const c = charOf(a.uid); return `<div class="plate"><div class="row"><b style="flex:1">${esc(a.name || '')}${c ? ` · ${esc(c.nickname)}` : ' · <small class="muted">ยังไม่มีตัวละคร</small>'}</b><span class="stat ${a.status}">${ST[a.status] || a.status}</span></div><small class="muted">${dt(a.created_at)} · ${Object.keys(a.items || {}).map(k => ILABEL[k] || k).join(', ') || '-'} · ${fmt(a.total)} บาท · ${esc(a.method || '-')}${a.joined ? ' · เข้าดิสแล้ว' : ''}</small>
-        <div class="cta">${c ? `<button class="btn sm snd" onclick="spChar(${c.id})">ตัวละคร / รหัสบัตร</button>` : ''}${a.form_proof ? `<button class="btn sm snd" data-p="${esc(a.form_proof)}" onclick="spView(this.dataset.p)">หลักฐานฟอร์ม</button>` : ''}${a.pay_proof ? `<button class="btn sm snd" data-p="${esc(a.pay_proof)}" onclick="spView(this.dataset.p)">สลิป</button>` : ''}${safeUrl(a.gift_link) ? `<a class="btn sm snd" href="${safeUrl(a.gift_link)}" target="_blank" rel="noopener noreferrer">ซองของขวัญ</a>` : ''}
-        <button class="btn sm pri snd" onclick="spStatus(${a.id},'approved')">อนุมัติ</button><button class="btn sm snd" onclick="spStatus(${a.id},'rejected')">ไม่อนุมัติ</button></div></div>` }).join('') || '<p class="muted">ยังไม่มีใบสมัคร</p>'}`;
+    return `<div class="plate"><div class="row"><b style="flex:1">ทีมงาน</b><a class="btn pri snd" href="#samphatsara/admin">${ic('gear')}เปิดหลังบ้าน Samphatsara</a></div></div>`;
   }
+
 
   VIEWS.samphatsara = () => { const s = V[sub()] ? sub() : 'home'; return shell(s, V[s]()) };
 
@@ -204,10 +209,43 @@
     if (id !== 'samphatsara') return;
     if (sub() === 'lottery' && SP.lot[0] && SP.seen !== SP.lot[0].id) { SP.seen = SP.lot[0].id; document.querySelectorAll('.reel').forEach((el, i) => spin(el, i)) }
     if (sub() === 'apply' && step() === 'pay') { window.spTotal(); window.spPm() }
+    if (sub() === 'admin') window.spAdminInit?.()
     if (sub() === 'apply' && (step() === 'char' || !step())) tilt();
   };
   window.spQ = x => { SP.q = x; clearTimeout(spQ.h); spQ.h = setTimeout(() => { render(); const e = $('#chq'); if (e) { e.focus(); e.setSelectionRange(x.length, x.length) } }, 250) };
-  window.spTotal = () => { const pr = PR(); let s = 0; document.querySelectorAll('[data-k]').forEach(b => { if (b.checked) s += +pr[b.dataset.k] || 0 }); const e = $('#tot'); if (e) e.textContent = fmt(s) + ' บาท' };
+  /* price preview (the server recomputes the real price from its own price list and the code) */
+  window.spCalc = () => {
+    const pr = PR(), c = SP.code; let base = 0, total = 0;
+    document.querySelectorAll('[data-k]').forEach(b => {
+      if (!b.checked) return; const p = +pr[b.dataset.k] || 0; base += p; let e = p;
+      if (c) { if (c.kind === 'free_all') e = 0; else if (c.kind === 'free_server' && b.dataset.k === 'server') e = 0; else if (c.kind === 'free_addon' && /^addon/.test(b.dataset.k)) e = 0 }
+      total += e;
+    });
+    if (c?.kind === 'discount') total = Math.floor(total * (100 - c.percent) / 100);
+    return { base, total };
+  };
+  window.spTotal = () => {
+    const { base, total } = window.spCalc(), c = SP.code;
+    const t = $('#tot'); if (t) t.textContent = fmt(total) + ' บาท';
+    const rb = $('#rowbase'); if (rb) { rb.hidden = base === total; const b = $('#base'); if (b) b.innerHTML = `<s>${fmt(base)} บาท</s>` }
+    const sn = $('#slipnote'); if (sn) sn.textContent = total === 0 ? '(ยอด 0 บาท ไม่ต้องแนบสลิป)' : '';
+    document.querySelectorAll('input[name=role]').forEach(r => {
+      const open = c?.kind === 'role' && +r.value === c.role_id;
+      r.disabled = r.dataset.full === '1' ? true : r.dataset.special === '1' ? !open : false;
+      if (c?.kind === 'role') r.checked = open; else if (r.disabled) r.checked = false;
+    });
+  };
+  window.spCodeClear = () => { if (SP.code) { SP.code = null; const r = $('#codeRes'); if (r) r.textContent = ''; window.spTotal() } };
+  window.spCheckCode = async () => {
+    const code = ($('#cc')?.value || '').trim().toUpperCase(), res = $('#codeRes'); if (!code) return;
+    const { data, error } = await sb.rpc('sp_check_code', { p_code: code });
+    if (error) { SP.code = null; res.innerHTML = `<span class="err">${esc(serr(error.message))}</span>`; return }
+    if (!data?.ok) { SP.code = null; res.innerHTML = `<span class="err">${esc(data?.msg || 'โค้ดไม่ถูกต้อง')}</span>`; window.spTotal(); return }
+    SP.code = { ...data, code };
+    const T = { discount: `ลดราคา ${data.percent}%`, free_all: 'ไม่ต้องจ่ายค่าต่างๆ', free_addon: 'แอดออนฟรี', free_server: 'ไม่ต้องจ่ายค่าเซิร์ฟ', role: `ใช้บทบาทพิเศษ: ${data.role_name || ''}` }[data.kind];
+    res.innerHTML = `<span class="ok">✓ ใช้โค้ดได้: ${esc(T)}</span>`; window.spTotal(); SFX.ok?.();
+  };
+
   window.spPm = () => { const m = document.querySelector('input[name=pm]:checked')?.value || 'promptpay'; ['promptpay', 'truemoney'].forEach(k => { const e = $('#pm-' + k); if (e) e.hidden = k !== m }) };
   window.spCheck = () => {
     const n = $('#ln').value.replace(/\D/g, '').slice(0, 6), d = SP.lot[0], z = PZ(), o = $('#lres'); if (!d) return;
@@ -311,19 +349,22 @@
     SP.chars = SP.chars.filter(x => x.id !== id); SP.ids = SP.ids.filter(x => x.char_id !== id); location.hash = '#samphatsara/apply/char'; render(true); toast('ลบแล้ว');
   };
   window.spSendPay = async () => {
-    const a = myApp(); if (!a) return; const pr = PR(), items = {}; let total = 0;
-    document.querySelectorAll('[data-k]').forEach(b => { if (b.checked) { items[b.dataset.k] = true; total += +pr[b.dataset.k] || 0 } });
-    if (!total) return fail('เลือกอย่างน้อย 1 รายการ');
-    const m = document.querySelector('input[name=pm]:checked')?.value || 'promptpay', f = await picked('ps').catch(() => null), gl = m === 'truemoney' ? v('gl') : '';
-    if (gl && !/^https:\/\/gift\.truemoney\.com\//.test(gl)) return fail('ลิงก์ซองต้องขึ้นต้นด้วย https://gift.truemoney.com/');
-    if (!f && !gl) return fail('แนบสลิปการโอน' + (m === 'truemoney' ? ' หรือวางลิงก์ซองของขวัญ' : ''));
+    const a = myApp(); if (!a) return; const items = {}, c = SP.code;
+    document.querySelectorAll('[data-k]').forEach(b => { if (b.checked) items[b.dataset.k] = true });
+    if (!Object.keys(items).length && !(c && ['free_all', 'role'].includes(c.kind))) return bad('เลือกอย่างน้อย 1 รายการ');
+    const roles = SP.roles.filter(r => r.season_id === a.season_id), role = +(document.querySelector('input[name=role]:checked')?.value) || null;
+    if (roles.length && !role && c?.kind !== 'role') return bad('เลือกบทบาทก่อน');
+    const m = document.querySelector('input[name=pm]:checked')?.value || 'promptpay', gl = m === 'truemoney' ? v('gl') : '';
+    if (gl && !/^https:\/\/gift\.truemoney\.com\//.test(gl)) return bad('ลิงก์ซองต้องขึ้นต้นด้วย https://gift.truemoney.com/');
+    let f = null; try { f = await picked('ps') } catch (e) { return bad(serr(e.message)) }
+    if (window.spCalc().total > 0 && !f && !gl) return bad('แนบสลิปการโอน' + (m === 'truemoney' ? ' หรือวางลิงก์ซองของขวัญ' : ''));
     lock('b3', true);
     try {
-      const upd = { items, total, method: m, status: 'pending' };
-      if (f) upd.pay_proof = await upProof(f, 'pay'); if (gl) upd.gift_link = gl;
-      const { error } = await sb.from('sp_apply').update(upd).eq('id', a.id); if (error) throw error;
-      await load(); location.hash = '#samphatsara/apply/join'; toast('ส่งแล้ว รอทีมงานตรวจสอบ'); SFX.ok();
-    } catch (e) { fail(serr(e.message)) } finally { lock('b3', false) }
+      const proof = f ? await upProof(f, 'pay') : null;
+      const { error } = await sb.rpc('sp_submit_payment', { p_items: items, p_method: m, p_proof: proof, p_gift: gl || null, p_role: role, p_code: c ? c.code : null });
+      if (error) throw error;
+      SP.code = null; SP.pk = {}; await load(); location.hash = '#samphatsara/apply/join'; toast('ส่งแล้ว รอทีมงานตรวจสอบ'); SFX.ok();
+    } catch (e) { bad(serr(e.message)) } finally { lock('b3', false) }
   };
   window.spJoin = async () => {
     const a = myApp(); if (!a) return; window.open(DISCORD, '_blank', 'noopener'); lock('b4', true);
@@ -353,4 +394,5 @@
     const { data, error } = await sb.rpc('sp_season_roster', { p_season: id }); if (error) return toast(serr(error.message));
     show(`<div class="dlg-h"><h3>ผู้เล่น ${esc(name)}</h3><button class="btn sm" onclick="dlg.close()">${t('close')}</button></div>${(data || []).map(r => `<div class="it"><span class="av" style="${safeUrl(r.img) ? `background-image:url('${safeUrl(r.img)}')` : ''}"></span><span style="flex:1">${esc(r.nickname)} <small class="muted">${esc(r.first_name)} ${esc(r.last_name)}</small></span><em class="muted">${esc(r.country)}</em></div>`).join('') || '<p class="muted">ไม่มีข้อมูลผู้เล่นที่ผ่านการอนุมัติ</p>'}`);
   };
+  window.SPX = { SP, season, serr, bad, fmt, dt, dd, PR, ITEMS, ILABEL, ST, CST, parts, step, charOf };
 })();
