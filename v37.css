@@ -84,12 +84,35 @@ body.sp-mode #tabbar{display:none!important}
 /* the Samphatsara wordmark has a black square behind it: blend it into the dark background */
 .sp-logo img{height:26px;width:auto}
 
+/* ----- Samphatsara: the code field sits in the header, above the menu, on every page ----- */
+.sp-top{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px}
+.sp-top-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sp-top-row .sp-logo{margin-right:0;flex:none}
+.sp-code{display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-left:auto;min-width:0}
+.sp-code-in{display:flex;align-items:center;gap:6px;padding:3px 3px 3px 13px;border:1px solid var(--line);border-radius:99px;background:rgba(4,8,22,.7);transition:border-color .3s,box-shadow .3s}
+.sp-code-in:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(154,208,255,.15)}
+.sp-code-in .ic{width:16px;height:16px;flex:none;color:var(--gold)}
+.sp-code-in input{width:170px;min-width:0;margin:0;padding:6px 2px;background:transparent;border:0;border-radius:0;box-shadow:none;font-size:14px;line-height:1.4;letter-spacing:.1em;text-transform:uppercase}
+.sp-code-in input::placeholder{letter-spacing:0;text-transform:none}
+.sp-code-in input:focus{box-shadow:none}
+.sp-code-in .btn{flex:none;padding:6px 14px;font-size:13px}
+.sp-code.ok .sp-code-in{border-color:#6dffb2;box-shadow:0 0 14px rgba(109,255,178,.25)}
+.sp-code.ok .sp-code-in .ic{color:#6dffb2}
+.sp-code-res{max-width:100%;font-size:12px;line-height:1.4;text-align:right}
+.sp-code-res:empty{display:none}
+.sp-code-res .ok{color:#6dffb2}
+.sp-code-res .err{color:#ff8a9a;font-size:12px;min-height:0}
+
 /* ----- Samphatsara on phones: one-line scrolling menu, lighter header ----- */
 @media(max-width:620px){
   .sp{padding:0 2px 96px}
   .sp-top{padding:8px 0 10px;gap:8px;background:linear-gradient(var(--bg) 88%,transparent)}
-  .sp-logo{margin-right:0;width:100%}
   .sp-logo img{height:24px}
+  .sp-top-row{gap:8px}
+  .sp-code{flex:1;align-items:stretch}
+  .sp-code-in{width:100%}
+  .sp-code-in input{flex:1;width:100%;font-size:16px}
+  .sp-code-in .btn{padding:7px 12px}
   .sp-top nav{flex-wrap:nowrap;width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
   .sp-top nav::-webkit-scrollbar{display:none}
   .sp-top nav a{flex:none;padding:9px 13px;font-size:14px;min-height:40px}

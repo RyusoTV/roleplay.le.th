@@ -45,8 +45,10 @@
   }
 
   const NAV = [['home', 'หน้าหลัก', 'home'], ['info', 'ข้อมูล', 'info'], ['chars', 'ตัวละคร', 'user'], ['lottery', 'ลอตเตอรี่', 'trophy'], ['apply', 'สมัคร', 'pad'], ['account', 'บัญชี', 'user'], ['back', 'กลับ', 'globe']];
-  const navList = () => { const n = [...NAV]; n.splice(n.findIndex(x => x[0] === 'apply') + 1, 0, ['code', 'โค้ด', 'star']); if (isStaff()) n.splice(n.length - 2, 0, ['admin', 'หลังบ้าน', 'gear']); return n };
-  const shell = (s, body) => `<div class="sp"><header class="sp-top"><div class="sp-logo"><img src="sp-wordmark.webp" alt="SAMPHATSARA"></div><nav aria-label="Samphatsara">${navList().map(([k, l, i]) => `<a data-k="${k}" class="snd ${k === s ? 'on' : ''} ${k === 'code' && SP.code ? 'has' : ''}" href="${k === 'back' ? '#home' : k === 'code' ? '#' : '#samphatsara' + (k === 'home' ? '' : '/' + k)}" ${k === 'code' ? 'onclick="spCodeDlg();return false"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}</nav></header>${body}</div>`;
+  const navList = () => { const n = [...NAV]; if (isStaff()) n.splice(n.length - 2, 0, ['admin', 'หลังบ้าน', 'gear']); return n };
+  /* code field: always shown in the header on every Samphatsara page (id suffix T; the typed text survives a background re-render via SP.draft) */
+  const topCode = () => `<div class="sp-code ${SP.code ? 'ok' : ''}" role="group" aria-label="กรอกโค้ด"><div class="sp-code-in">${ic('star')}<input id="ccT" aria-label="กรอกโค้ด" placeholder="กรอกโค้ด" maxlength="32" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" value="${esc(SP.code ? SP.code.code : SP.draft || '')}" data-noup="1" oninput="spCodeClear('T');SP.draft=this.value" onkeydown="if(event.key==='Enter')spCheckCode('T')" onfocus="SP.tf=1" onblur="setTimeout(()=>{if(document.body.contains(this))SP.tf=0})"><button class="btn pri sm snd" type="button" onclick="spCheckCode('T')">ใช้โค้ด</button></div><div id="codeResT" class="sp-code-res" role="status" aria-live="polite">${codeRes(SP.code)}</div></div>`;
+  const shell = (s, body) => `<div class="sp"><header class="sp-top"><div class="sp-top-row"><div class="sp-logo"><img src="sp-wordmark.webp" alt="SAMPHATSARA"></div>${topCode()}</div><nav aria-label="Samphatsara">${navList().map(([k, l, i]) => `<a data-k="${k}" class="snd ${k === s ? 'on' : ''}" href="${k === 'back' ? '#home' : '#samphatsara' + (k === 'home' ? '' : '/' + k)}">${ic(i)}<span>${l}</span></a>`).join('')}</nav></header>${body}</div>`;
   const seasonBar = () => {
     const s = season();
     if (!s) return `<div class="plate sp-season closed"><div class="row"><b>ยังไม่เปิดรับสมัคร</b></div><p class="muted">รอทีมงานเปิดรับซีซั่นถัดไป</p></div>`;
@@ -209,6 +211,7 @@
     if (id !== 'samphatsara') return;
     if (sub() === 'lottery' && SP.lot[0] && SP.seen !== SP.lot[0].id) { SP.seen = SP.lot[0].id; document.querySelectorAll('.reel').forEach((el, i) => spin(el, i)) }
     restoreCode();
+    if (SP.tf) { const i = $('#ccT'); if (i && document.activeElement !== i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length) } }
     if (sub() === 'apply' && step() === 'pay') { window.spTotal(); window.spPm() }
     if (sub() === 'admin') window.spAdminInit?.()
     if (sub() === 'apply' && (step() === 'char' || !step())) tilt();
@@ -238,9 +241,10 @@
   };
   const codeText = c => ({ discount: `ลดราคา ${c.percent}%`, free_all: 'ไม่ต้องจ่ายค่าต่างๆ', free_addon: 'แอดออนฟรี', free_server: 'ไม่ต้องจ่ายค่าเซิร์ฟ', role: `ใช้บทบาทพิเศษ: ${c.role_name || ''}` }[c.kind] || '');
   const codeRes = c => c ? `<span class="ok">✓ ใช้โค้ด ${esc(c.code)} ได้: ${esc(codeText(c))}</span>` : '';
-  const paintCode = () => { const cs = $('#codeSum'); if (cs) cs.innerHTML = codeSum(); document.querySelector('.sp-top nav [data-k=code]')?.classList.toggle('has', !!SP.code); ['', '0'].forEach(x => { const r = $('#codeRes' + x), i = $('#cc' + x); if (r && SP.code) r.innerHTML = codeRes(SP.code); if (i && SP.code) i.value = SP.code.code }) };
-  window.spCodeClear = (x = '') => { if (SP.code) { SP.code = null; paintCode(); try { sessionStorage.removeItem('sp_code') } catch (e) {} ['', '0'].forEach(y => { const r = $('#codeRes' + y), i = $('#cc' + y); if (r) r.textContent = ''; if (i && y !== x) i.value = '' }); window.spTotal() } };
+  const paintCode = () => { const cs = $('#codeSum'); if (cs) cs.innerHTML = codeSum(); document.querySelector('.sp-code')?.classList.toggle('ok', !!SP.code); ['', '0', 'T'].forEach(x => { const r = $('#codeRes' + x), i = $('#cc' + x); if (r && SP.code) r.innerHTML = codeRes(SP.code); if (i && SP.code) i.value = SP.code.code }) };
+  window.spCodeClear = (x = '') => { if (SP.code) { SP.code = null; SP.draft = ''; paintCode(); try { sessionStorage.removeItem('sp_code') } catch (e) {} ['', '0', 'T'].forEach(y => { const r = $('#codeRes' + y), i = $('#cc' + y); if (r) r.textContent = ''; if (i && y !== x) i.value = '' }); window.spTotal() } };
   window.spCheckCode = async (x = '') => {
+    if (!S.me) { toast('ต้องเข้าสู่ระบบก่อนใช้โค้ด'); return authDlg('login') }
     const code = ($('#cc' + x)?.value || '').trim().toUpperCase(), res = $('#codeRes' + x); if (!code) return bad('กรอกโค้ดก่อน');
     const { data, error } = await sb.rpc('sp_check_code', { p_code: code });
     if (error) { SP.code = null; res.innerHTML = `<span class="err">${esc(serr(error.message))}</span>`; return }
@@ -383,7 +387,7 @@
       const proof = f ? await upProof(f, 'pay') : null;
       const { error } = await sb.rpc('sp_submit_payment', { p_items: items, p_method: m, p_proof: proof, p_gift: gl || null, p_role: role, p_code: c ? c.code : null });
       if (error) throw error;
-      SP.code = null; SP.pk = {}; await load(); location.hash = '#samphatsara/apply/join'; toast('ส่งแล้ว รอทีมงานตรวจสอบ'); SFX.ok();
+      SP.code = null; SP.draft = ''; SP.pk = {}; await load(); location.hash = '#samphatsara/apply/join'; toast('ส่งแล้ว รอทีมงานตรวจสอบ'); SFX.ok();
     } catch (e) { bad(serr(e.message)) } finally { lock('b3', false) }
   };
   window.spJoin = async () => {
