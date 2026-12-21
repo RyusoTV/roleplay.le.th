@@ -125,6 +125,7 @@ const CORE = [
   { id: 'shop', i: 'bag', en: 'Shop', th: 'สินค้า' },
   { id: 'social', i: 'share', en: 'Social', th: 'โซเชียล' },
   { id: 'samphatsara', i: 'moon', en: 'Samphatsara', th: 'Samphatsara' },
+  { id: 'nf', i: 'layers', en: 'NationsForum [RolePlay]', th: 'NationsForum [RolePlay]' },
   { id: 'account', i: 'user', en: 'Account', th: 'บัญชี' }
 ];
 const isCore = id => CORE.some(m => m.id === id);

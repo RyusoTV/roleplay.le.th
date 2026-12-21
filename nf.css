@@ -1,0 +1,8 @@
+.nf-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.nf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.nf-num{display:block;font-size:2rem}
+.nf-card{margin:14px 0;overflow-wrap:anywhere}
+.nf-head{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.nf-st{border:1px solid var(--accent);border-radius:99px;padding:2px 12px;white-space:nowrap}
+.nf-body{white-space:pre-wrap}
+.nf-card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px}.nf-card dd{margin:0}
